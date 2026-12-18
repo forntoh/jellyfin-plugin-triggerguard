@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.4.0 — Unreleased
+## 0.1.4.0 — 2026-12-18
+
+First public release. Earlier entries record development milestones.
 
 - Retain cached metadata indefinitely; age only determines refresh eligibility and never removes data.
 - Skip ordinary title and catalogue refreshes until seven days after the last successful update, across scheduled runs, manual task runs, and added-item synchronization.
@@ -39,4 +41,4 @@
 - Managed library tags and Jellyfin blocked-tag policies.
 - Dashboard configuration, cache controls, and scheduled synchronization tasks.
 
-This entry describes the initial source release; no binary has been published yet.
+Versions 0.1.0.0–0.1.3.0 were development milestones; public binary distribution begins with 0.1.4.0.

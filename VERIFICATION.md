@@ -17,4 +17,10 @@ The Release suite passes 71 tests covering rule logic, user-policy reconciliatio
 
 ## Release checks
 
-Publication review covers candidate files, screenshots, ignored build outputs, licensing, workflow permissions and generated package/catalog consistency. Final artwork/package validation and installation through the public repository catalog are completed as part of the release process.
+Publication review passed for source files, screenshots, ignored build outputs, licensing, workflow permissions and package/catalog consistency. The release archive contains the plugin DLL, catalog artwork, MIT license and third-party notices. Debug records are omitted; the public DLL contains no personal build paths.
+
+The anonymous public catalog was added to a clean Jellyfin 12.4 instance. Jellyfin downloaded and installed version 0.1.4.0 through its native repository API. After restart the plugin was Active and server health was Healthy. Its native installed-thumbnail endpoint matched the public catalog artwork byte-for-byte, and the installed card rendered that artwork correctly.
+
+Published CI archive SHA-256: `24d1dddf1f853226136f7fabc438c66670772eb723e523632364b07f065a9cf6`. Its MD5 matched the published catalog (`83a64e6f8e8448d2f2e1cbb3f0c23e83`).
+
+![Public catalog installation on an isolated Jellyfin server](assets/public-install.png)
