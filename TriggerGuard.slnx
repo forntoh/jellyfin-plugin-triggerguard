@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Jellyfin.Plugin.TriggerGuard/Jellyfin.Plugin.TriggerGuard.csproj" />
+  <Project Path="Jellyfin.Plugin.TriggerGuard.Tests/Jellyfin.Plugin.TriggerGuard.Tests.csproj" />
+</Solution>

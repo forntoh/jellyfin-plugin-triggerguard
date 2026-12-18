@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+.idea/
+.DS_Store
+artifacts/
+TestResults/
+.env
+dist/
+
+# Private operational history and local authoring intermediates
+QA.md
+assets/prompts/
+__pycache__/
+*.pyc

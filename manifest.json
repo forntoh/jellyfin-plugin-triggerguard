@@ -1,0 +1,12 @@
+[
+  {
+    "guid": "e43cbdbc-a65f-4f34-8898-b7d08ac7ec26",
+    "name": "Trigger Guard",
+    "overview": "Rule-based content filtering powered by DoesTheDogDie.",
+    "description": "Hide the surprise nudity in PG-13 movies. Rule-based Jellyfin content filtering powered by DoesTheDogDie triggers, custom vote thresholds, and regex user targeting.",
+    "owner": "forntoh",
+    "category": "General",
+    "versions": [],
+    "imageUrl": "https://github.com/forntoh/jellyfin-plugin-triggerguard/releases/latest/download/trigger-guard-plugin.png"
+  }
+]

@@ -1,0 +1,20 @@
+name: Bug report
+description: Report unexpected TriggerGuard behavior.
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Jellyfin and TriggerGuard versions
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps, expected behavior, and actual behavior
+      description: Include client and media type. Remove API keys, tokens, and personal details.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant sanitized logs

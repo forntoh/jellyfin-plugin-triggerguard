@@ -1,0 +1,50 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test
+        run: dotnet test TriggerGuard.slnx --configuration Release
+      - name: Package tagged version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 scripts/package.py --version "${RELEASE_TAG#v}"
+      - name: Stage curated release notes
+        run: cp RELEASE_NOTES.md dist/RELEASE_NOTES.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: |
+            dist/*.zip
+            dist/*.md5
+            dist/manifest.json
+            dist/trigger-guard-*.png
+            dist/trigger-guard-logo.svg
+            dist/RELEASE_NOTES.md
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dist
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: >-
+          gh release create "$RELEASE_TAG" dist/*.zip dist/*.md5 dist/manifest.json dist/trigger-guard-*.png dist/trigger-guard-logo.svg
+          --verify-tag --title "Trigger Guard $RELEASE_TAG" --notes-file dist/RELEASE_NOTES.md

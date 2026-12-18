@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Trigger Guard</title>
+  <desc id="desc">Mint cinema shield with a play cutout and two film perforations.</desc>
+  <path fill="#79F0CF" fill-rule="evenodd" d="M256 40c-67 32-123 55-188 74-14 4-24 14-24 29v101c0 118 76 196 212 252 126-54 196-129 196-244v-28c-31-3-45-21-45-51v-40c0-13-9-23-23-24-46-3-84-17-128-39V40Zm-64 159c-10-6-22 1-22 13v133c0 12 12 19 22 13l115-66c10-6 10-20 0-26l-115-67Zm156-59a8 8 0 0 0-8 8v17a8 8 0 0 0 8 8h17a8 8 0 0 0 8-8v-17a8 8 0 0 0-8-8h-17Zm0 51a8 8 0 0 0-8 8v17a8 8 0 0 0 8 8h17a8 8 0 0 0 8-8v-17a8 8 0 0 0-8-8h-17Z"/>
+  <path fill="#087C92" d="M256 40v30c44 22 82 36 128 39 14 1 23 11 23 24v40c0 30 14 48 45 51v-19c-26-2-36-15-36-41v-45c0-15-10-26-25-27-49-3-77-20-135-52Z"/>
+</svg>

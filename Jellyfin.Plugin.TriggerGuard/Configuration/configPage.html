@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html>
+<head><title>Trigger Guard</title>
+
+</head>
+<body>
+<div id="TriggerGuardPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select,emby-tabs">
+<style>
+#TriggerGuardPage #tg-form, #TriggerGuardPage .content-primary { width:100%; max-width:none; box-sizing:border-box; }
+#TriggerGuardPage .tg-tabs { display:flex; flex-wrap:nowrap; overflow-x:auto; margin-bottom:1.5em; }
+#TriggerGuardPage .tg-tabs .emby-tab-button { display:inline-flex; align-items:center; justify-content:center; gap:.45em; flex:1 0 auto; margin:0; }
+#TriggerGuardPage button { user-select:none; }
+#TriggerGuardPage .emby-button { gap:.4em; }
+#TriggerGuardPage .tg-code { font-size:1rem; line-height:1.55; display:block; white-space:normal; overflow-wrap:anywhere; padding:.45em; border:1px solid color-mix(in srgb,currentColor 18%,transparent); border-radius:.2em; }
+#TriggerGuardPage .tg-image-placeholder { display:flex; align-items:center; justify-content:center; border:1px solid color-mix(in srgb,currentColor 18%,transparent); box-sizing:border-box; }
+#TriggerGuardPage button:focus-visible { outline:2px solid currentColor !important; outline-offset:2px; }
+#TriggerGuardPage [hidden] { display:none !important; }
+#TriggerGuardPage .tg-panel, #TriggerGuardPage .tg-group, #TriggerGuardPage .tg-topic, #TriggerGuardPage .tg-users { border:1px solid color-mix(in srgb,currentColor 22%,transparent); border-radius:.35em; margin:1em 0; padding:1.2em; }
+#TriggerGuardPage .tg-panel-header, #TriggerGuardPage .tg-section-header, #TriggerGuardPage .tg-list-row { display:flex; gap:1em; align-items:center; }
+#TriggerGuardPage .tg-section-header { justify-content:space-between; margin-bottom:.8em; flex-wrap:wrap; }
+#TriggerGuardPage .tg-section-header > h4 { flex:1; min-width:0; overflow-wrap:anywhere; }
+#TriggerGuardPage .tg-section-header > div { display:flex; flex-wrap:nowrap; }
+#TriggerGuardPage .tg-section-header > .emby-button { white-space:nowrap; }
+#TriggerGuardPage .tg-group { background:color-mix(in srgb,currentColor 14%,transparent); }
+#TriggerGuardPage .tg-section-header h3, #TriggerGuardPage .tg-section-header h4 { margin:0; }
+#TriggerGuardPage .tg-panel-header { padding:.3em 0; }
+#TriggerGuardPage .tg-rule { padding:.5em 1em; position:relative; }
+#TriggerGuardPage .tg-rule .tg-panel-header { display:grid; grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"title meta menu"; }
+#TriggerGuardPage .tg-rule-name { grid-area:title; }
+#TriggerGuardPage .tg-rule .tg-meta { grid-area:meta; }
+#TriggerGuardPage .tg-rule .tg-menu-wrap { grid-area:menu; }
+#TriggerGuardPage .tg-rule-name { flex:1; min-width:0; font-size:1.12em; }
+#TriggerGuardPage .tg-meta { display:flex; flex-wrap:wrap; gap:.5em 1em; justify-content:flex-end; align-items:center; font-size:.9em; }
+#TriggerGuardPage .tg-meta > span + span { border-left:1px solid color-mix(in srgb,currentColor 20%,transparent); padding-left:1em; }
+#TriggerGuardPage .tg-rule-details { padding:0 .4em 1em; }
+#TriggerGuardPage .tg-disclosure { margin:1em 0; }
+#TriggerGuardPage .tg-disclosure-button { display:flex; align-items:center; gap:.4em; width:100%; text-align:left; white-space:normal; }
+#TriggerGuardPage .tg-disclosure-button > span:last-child { min-width:0; overflow-wrap:anywhere; }
+#TriggerGuardPage .tg-property-list { margin:0; }
+#TriggerGuardPage .tg-property { display:grid; grid-template-columns:minmax(8em,25%) 1fr; gap:1em; padding:.7em 0; border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent); }
+#TriggerGuardPage .tg-property dt { font-weight:600; } #TriggerGuardPage .tg-property dd { margin:0; overflow-wrap:anywhere; }
+#TriggerGuardPage .tg-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1em; }
+#TriggerGuardPage .tg-search-row { display:flex; align-items:end; gap:.5em; }
+#TriggerGuardPage .tg-search-row .inputContainer { flex:1; min-width:0; margin-bottom:0; }
+#TriggerGuardPage .tg-search-row button { flex-shrink:0; }
+#TriggerGuardPage .tg-topic-options { max-height:22em; overflow-y:auto; border:1px solid color-mix(in srgb,currentColor 22%,transparent); padding:.3em; }
+#TriggerGuardPage .tg-topic-option { display:block; width:100%; text-align:left; padding:.7em; }
+#TriggerGuardPage .tg-topic-option[aria-selected=true] { outline:1px solid currentColor !important; outline-offset:-2px; }
+#TriggerGuardPage .tg-category { padding:.7em; font-weight:600; }
+#TriggerGuardPage .tg-user-row { display:flex; gap:.8em; align-items:center; padding:.8em; border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent); cursor:pointer; }
+#TriggerGuardPage .tg-user-row:last-child { border-bottom:0; }
+#TriggerGuardPage .tg-list-row { padding:1em 0; border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent); }
+#TriggerGuardPage .tg-list-row:last-child { border-bottom:0; }
+#TriggerGuardPage .tg-list-body { flex:1; min-width:0; overflow-wrap:anywhere; }
+#TriggerGuardPage .tg-title-image { width:112px; height:63px; object-fit:cover; border-radius:.2em; flex-shrink:0; }
+#TriggerGuardPage .tg-item-state { min-width:5em; text-align:right; }
+#TriggerGuardPage .tg-menu-wrap { position:relative; flex-shrink:0; }
+#TriggerGuardPage .tg-menu { position:absolute; right:0; top:100%; z-index:20; min-width:12em; padding:.4em; border:1px solid color-mix(in srgb,currentColor 22%,transparent); border-radius:.3em; box-shadow:0 .3em 1em #0003; }
+#TriggerGuardPage .tg-menu button { display:flex; align-items:center; gap:.6em; width:100%; text-align:left; margin:0; }
+#TriggerGuardPage .tg-expression, #TriggerGuardPage .tg-summary { white-space:normal; overflow-wrap:anywhere; }
+#TriggerGuardPage .tg-expression { padding:1em; border:1px solid color-mix(in srgb,currentColor 18%,transparent); border-radius:.3em; }
+#TriggerGuardPage .tg-actions { display:flex; flex-wrap:wrap; gap:.3em; margin-top:1em; }
+#TriggerGuardPage .tg-table { width:100%; border-collapse:collapse; }
+#TriggerGuardPage .tg-table th, #TriggerGuardPage .tg-table td { text-align:left; padding:.8em; border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent); white-space:normal; overflow-wrap:anywhere; }
+#TriggerGuardPage .tg-empty { padding:1.2em 0; }
+@media(max-width:650px) {
+#TriggerGuardPage .tg-panel, #TriggerGuardPage .tg-group, #TriggerGuardPage .tg-topic, #TriggerGuardPage .tg-users { padding:.8em; }
+#TriggerGuardPage .tg-rule .tg-panel-header { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"title menu" "meta meta"; gap:.2em .5em; }
+#TriggerGuardPage .tg-section-header > h4 { flex:1 0 100%; }
+#TriggerGuardPage .tg-rule-name { flex-basis:calc(100% - 3em); }
+#TriggerGuardPage .tg-rule .tg-meta { order:3; justify-content:flex-start; width:auto; min-width:0; box-sizing:border-box; padding-left:2.4em; }
+#TriggerGuardPage .tg-pair { grid-template-columns:1fr; gap:0; }
+#TriggerGuardPage .tg-search-row { flex-wrap:wrap; }
+#TriggerGuardPage .tg-title-image { width:88px; height:50px; }
+#TriggerGuardPage .tg-list-row { flex-wrap:wrap; gap:.6em; }
+#TriggerGuardPage .tg-list-body { flex-basis:calc(100% - 100px); }
+#TriggerGuardPage .tg-item-state { margin-left:auto; }
+#TriggerGuardPage .tg-property { grid-template-columns:1fr; gap:.25em; }
+}
+</style>
+    <div data-role="content">
+        <div class="content-primary">
+            <h1 class="sectionTitle">Trigger Guard</h1>
+            <p>Filter movies and TV content using Does the Dog Die community reports.</p>
+            <div class="emby-tabs-slider tg-tabs" role="tablist" aria-label="Trigger Guard sections">
+                <button type="button" class="emby-button button-flat emby-tab-button emby-tab-button-active" id="tg-tab-rules" role="tab" aria-selected="true" aria-controls="tg-rules"><span class="material-icons" aria-hidden="true">rule</span><span>Rules</span></button>
+                <button type="button" class="emby-button button-flat emby-tab-button" id="tg-tab-items" role="tab" aria-selected="false" aria-controls="tg-items"><span class="material-icons" aria-hidden="true">video_library</span><span>Items</span></button>
+                <button type="button" class="emby-button button-flat emby-tab-button" id="tg-tab-cache" role="tab" aria-selected="false" aria-controls="tg-cache"><span class="material-icons" aria-hidden="true">storage</span><span>Cache</span></button>
+                <button type="button" class="emby-button button-flat emby-tab-button" id="tg-tab-settings" role="tab" aria-selected="false" aria-controls="tg-settings"><span class="material-icons" aria-hidden="true">settings</span><span>Settings</span></button>
+            </div>
+            <p id="tg-status" role="status" aria-live="polite">Loading configuration…</p>
+            <form id="tg-form" novalidate>
+                <section id="tg-settings" role="tabpanel" aria-labelledby="tg-tab-settings" hidden>
+                    <h2 class="sectionTitle">Settings</h2>
+                    <div class="inputContainer"><label class="inputLabel" for="tg-api-key">Does the Dog Die API key</label><input is="emby-input" id="tg-api-key" type="password" autocomplete="off"><div class="fieldDescription">Stored in your Jellyfin server configuration.</div></div>
+                    <div class="verticalSection"><h3 class="sectionTitle">Topic catalogue</h3><p id="tg-topic-status" role="status">Checking cached topics…</p><p class="fieldDescription">The catalogue is retained until explicitly cleared. It becomes due for refresh seven days after its last successful fetch. Browsing and searching use only stored data. Force refresh bypasses that age check.</p><button is="emby-button" type="button" class="emby-button raised" id="tg-topics-refresh"><span class="material-icons" aria-hidden="true">refresh</span><span>Force refresh topic catalogue</span></button><button is="emby-button" type="button" class="emby-button raised" id="tg-topics-clear"><span class="material-icons" aria-hidden="true">delete_sweep</span><span>Clear stored topic catalogue</span></button></div>
+                    <div class="tg-panel paperList"><h3 class="sectionTitle">Refresh schedule</h3><p>The metadata sync task checks your library weekly by default. Change its triggers in Jellyfin’s scheduled task editor.</p><p class="fieldDescription">The schedule controls when checks run. Separately, each successful title lookup and topic catalogue fetch must be at least seven days old before an automatic refresh. More frequent checks still skip recent successes. A title without stored reports is fetched on its first check. Stored data is never deleted because of age.</p><a id="tg-edit-schedule" class="emby-button raised" href="#/dashboard/tasks"><span class="material-icons" aria-hidden="true">schedule</span><span>Edit refresh schedule</span></a><p class="fieldDescription">Open “Sync DoesTheDogDie Metadata” and edit its triggers. Existing custom schedules are preserved. Save your changes here before leaving this page.</p></div>
+                    <details><summary>Advanced connection settings</summary>
+                        <div class="inputContainer"><label class="inputLabel" for="tg-rate">Requests per minute</label><input is="emby-input" id="tg-rate" type="number" min="1" max="600" required></div>
+                        
+                        <p>Rate limit changes take effect after saving.</p>
+                        <button is="emby-button" type="button" id="tg-clear-cache" class="emby-button raised"><span class="material-icons" aria-hidden="true">delete_sweep</span><span>Clear all stored reports</span></button>
+                        <div class="inputContainer"><label class="inputLabel" for="tg-imdb">Refresh one title by IMDb ID</label><input is="emby-input" id="tg-imdb" placeholder="tt1234567"></div>
+                        <button is="emby-button" type="button" id="tg-refresh-cache" class="emby-button raised"><span class="material-icons" aria-hidden="true">refresh</span><span>Force refresh title</span></button>
+                    </details>
+                    <div id="tg-dtdd-credit" class="verticalSection"><img id="tg-dtdd-logo" alt="Does the Dog Die" width="48" height="48" hidden><p>Get an API key from your <a id="tg-key-link" class="button-link" href="https://www.doesthedogdie.com/profile" target="_blank" rel="noopener noreferrer">Does the Dog Die profile</a>. See the <a class="button-link" href="https://www.doesthedogdie.com/api/3.0" target="_blank" rel="noopener noreferrer">API guide</a> for details.</p></div>
+                </section>
+                <section id="tg-rules" role="tabpanel" aria-labelledby="tg-tab-rules">
+                    <div id="tg-rule-overview"><h2 class="sectionTitle">Rules</h2><p>Movies are always included. For TV, choose whether to hide a matching episode or its entire series. Each rule has its own users.</p><div id="tg-rule-list"></div><button is="emby-button" type="button" id="tg-add-rule" class="emby-button raised"><span class="material-icons" aria-hidden="true">add</span><span>Add rule</span></button></div>
+                    <div id="tg-rule-editor" hidden></div>
+                </section>
+                <section id="tg-items" role="tabpanel" aria-labelledby="tg-tab-items" hidden><h2 class="sectionTitle">Applied items</h2><p>Review content hidden by your saved rules. Ignore an item to keep it available to users.</p><button is="emby-button" type="button" id="tg-load-items" class="emby-button raised"><span class="material-icons" aria-hidden="true">refresh</span><span>Refresh items</span></button><div class="inputContainer"><label class="inputLabel" for="tg-item-search">Search titles</label><input is="emby-input" id="tg-item-search" type="search"></div><div class="selectContainer"><label class="selectLabel" for="tg-item-status">Show</label><select is="emby-select" id="tg-item-status"><option value="all">Applied and ignored items</option><option value="tagged">Applied items</option><option value="ignored">Ignored items</option></select></div><p class="fieldDescription">Ignore affects this item for every rule and user. Ignored episodes do not cause a series to be hidden. Ignoring a series does not ignore its individual episodes.</p><div id="tg-item-list" class="tg-panel paperList" aria-live="polite"></div><button is="emby-button" type="button" class="emby-button raised" id="tg-items-prev" disabled>Previous</button><button is="emby-button" type="button" class="emby-button raised" id="tg-items-next" disabled>Next</button></section>
+                <section id="tg-cache" role="tabpanel" aria-labelledby="tg-tab-cache" hidden>
+                    <h2 class="sectionTitle">Cache</h2><p>Reports are retained until explicitly cleared, including reports due for refresh. Each title becomes due seven days after its last successful fetch. Opening and searching this view never contacts Does the Dog Die.</p>
+                    <div class="tg-panel paperList"><div class="tg-pair"><div class="inputContainer"><label class="inputLabel" for="tg-cache-search">Search cached titles or IMDb IDs</label><input is="emby-input" id="tg-cache-search" type="search"></div><div class="selectContainer"><label class="selectLabel" for="tg-cache-status">Refresh status</label><select is="emby-select" id="tg-cache-status"><option value="all">All cached titles</option><option value="fresh">Not due yet</option><option value="stale">Due for refresh</option></select></div></div><button is="emby-button" type="button" id="tg-load-cache" class="emby-button raised"><span class="material-icons" aria-hidden="true">refresh</span><span>Reload stored cache</span></button></div>
+                    <div id="tg-cache-list" class="tg-panel paperList" aria-live="polite"></div><div class="tg-actions"><button is="emby-button" type="button" id="tg-cache-prev" class="emby-button raised" disabled>Previous</button><button is="emby-button" type="button" id="tg-cache-next" class="emby-button raised" disabled>Next</button></div>
+                    <div id="tg-cache-maintenance"></div>
+                </section>
+                <div class="verticalSection"><p id="tg-dirty" class="fieldDescription">Save changes, then apply them to your library.</p><button is="emby-button" type="submit" id="tg-save" class="emby-button raised button-submit" disabled><span class="material-icons" aria-hidden="true">save</span><span>Save changes</span></button><button is="emby-button" type="button" id="tg-apply" class="emby-button raised" disabled><span class="material-icons" aria-hidden="true">sync</span><span>Save and apply</span></button></div>
+            </form>
+        </div>
+    </div>
+<script>
+
+
+(function() {
+'use strict';
+var page = document.getElementById('TriggerGuardPage');
+var pluginId = 'e43cbdbc-a65f-4f34-8898-b7d08ac7ec26';
+var configuration, users = [], loaded = false, generation = 0, fieldId = 0, editorIndex = -1, timers = [],
+                   itemStart = 0, itemSearchTimer, itemRevision = 0, topics = [], expandedRules = new Set(),
+                   cacheStart = 0, cacheRevision = 0, cacheSearchTimer;
+function el(tag, text, cls)
+{
+    var n = document.createElement(tag);
+    if (text !== undefined)
+        n.textContent = text;
+    if (cls)
+        n.className = cls;
+    return n;
+}
+function id(value) { return page.querySelector('#' + value); }
+function status(message) { id('tg-status').textContent = message; }
+function dirty()
+{
+    id('tg-dirty').textContent = 'Unsaved changes';
+    var summary = id('tg-current-targets');
+    if (summary && editorIndex >= 0)
+        summary.textContent = 'Current targeting: ' + targetDetail(configuration.Rules[editorIndex]);
+}
+function icon(name)
+{
+    var n = el('span', name, 'material-icons');
+    n.setAttribute('aria-hidden', 'true');
+    return n;
+}
+function button(label, action, glyph, iconOnly)
+{
+    var b = document.createElement('button');
+    b.className = iconOnly ? 'paper-icon-button-light' : 'emby-button raised';
+    b.type = 'button';
+    if (glyph)
+        b.appendChild(icon(glyph));
+    if (!iconOnly)
+        b.appendChild(el('span', label));
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    b.onclick = action;
+    return b;
+}
+function field(parent, label, value, change, type, min, max)
+{
+    var box = el('div', undefined, 'inputContainer'), input = document.createElement('input');
+    input.className = 'emby-input';
+    input.id = 'tg-field-' + (++fieldId);
+    input.type = type || 'text';
+    input.value = value == null ? '' : value;
+    var caption = el('label', label, 'inputLabel');
+    caption.htmlFor = input.id;
+    box.appendChild(caption);
+    if (min !== undefined)
+        input.min = min;
+    if (max !== undefined)
+        input.max = max;
+    if (type === 'number') {
+        input.required = true;
+        input.step = label.indexOf('%') >= 0 ? 'any' : '1';
+    }
+    input.oninput = function() {
+        change(type === 'number' ? Number(input.value) : input.value);
+        dirty();
+    };
+    box.appendChild(input);
+    parent.appendChild(box);
+    return input;
+}
+function select(parent, label, value, choices, change)
+{
+    var box = el('div', undefined, 'selectContainer'), input = document.createElement('select');
+    input.className = 'emby-select emby-select-withcolor';
+    input.id = 'tg-field-' + (++fieldId);
+    var caption = el('label', label, 'selectLabel');
+    caption.htmlFor = input.id;
+    box.appendChild(caption);
+    choices.forEach(function(c) {
+        var o = el('option', c[1]);
+        o.value = c[0];
+        input.appendChild(o);
+    });
+    input.value = value;
+    input.onchange = function() {
+        change(input.value);
+        dirty();
+    };
+    box.appendChild(input);
+    var arrow = el('div', undefined, 'selectArrowContainer');
+    var glyph = icon('keyboard_arrow_down');
+    glyph.classList.add('selectArrow');
+    arrow.appendChild(glyph);
+    box.appendChild(arrow);
+    parent.appendChild(box);
+    return input;
+}
+function check(parent, label, value, change)
+{
+    var box = el('div', undefined, 'checkboxContainer checkboxContainer-withDescription'),
+        wrapper = el('label'), input = document.createElement('input');
+    input.type = 'checkbox';
+    input.id = 'tg-field-' + (++fieldId);
+    wrapper.htmlFor = input.id;
+    input.checked = !!value;
+    input.onchange = function() {
+        change(input.checked);
+        dirty();
+    };
+    wrapper.appendChild(input);
+    wrapper.appendChild(el('span', label));
+    box.appendChild(wrapper);
+    parent.appendChild(box);
+    return input;
+}
+function disclosure(parent, label)
+{
+    var section = el('div', undefined, 'tg-disclosure');
+    var content = el('div');
+    content.id = 'tg-disclosure-' + (++fieldId);
+    content.hidden = true;
+    var toggle = button(label, function() { content.open = content.hidden; }, 'chevron_right');
+    toggle.className = 'emby-button button-flat tg-disclosure-button';
+    toggle.setAttribute('aria-controls', content.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    Object.defineProperty(content, 'open', {
+        get : function() { return !content.hidden; },
+        set : function(value) {
+            content.hidden = !value;
+            toggle.setAttribute('aria-expanded', String(!!value));
+            toggle.querySelector('.material-icons').textContent = value ? 'expand_more' : 'chevron_right';
+        }
+    });
+    content.setAttribute('role', 'region');
+    content.setAttribute('aria-label', label);
+    section.appendChild(toggle);
+    section.appendChild(content);
+    parent.appendChild(section);
+    return content;
+}
+function joinOperator(c, g)
+{
+    return c.OperatorBefore == null ? operator(g.Operator) : operator(c.OperatorBefore);
+}
+function groupSummary(g)
+{
+    var terms = [], term = [];
+    g.Conditions.forEach(function(c, index) {
+        if (index && joinOperator(c, g) === 'Or') {
+            terms.push(term.join(' AND '));
+            term = [];
+        }
+        term.push(conditionSummary(c));
+    });
+    if (term.length)
+        terms.push(term.join(' AND '));
+    return terms.map(function(t) { return terms.length > 1 ? '(' + t + ')' : t; }).join(' OR ');
+}
+function operator(v) { return v === 1 || v === 'Or' ? 'Or' : 'And'; }
+function request(path, method, data)
+{
+    var options = { type : method || 'GET', url : ApiClient.getUrl('TriggerGuard/' + path, data) };
+    if (!method || method === 'GET' || path === 'Cache/Refresh' || path === 'Topics/Refresh')
+        options.dataType = 'json';
+    return ApiClient.ajax(options);
+}
+function guid()
+{
+    var b = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues)
+        window.crypto.getRandomValues(b);
+    else
+        for (var i = 0; i < 16; i++)
+            b[i] = Math.floor(Math.random() * 256);
+    b[6] = (b[6] & 15) | 64;
+    b[8] = (b[8] & 63) | 128;
+    var h = Array.from(b, function(v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-'
+        + h.slice(20);
+}
+function condition() { return { TopicId : 0, MinTotalReports : 1, MinYesPercentage : 50 }; }
+function group() { return { Operator : 'And', Conditions : [ condition() ] }; }
+function scope(rule)
+{
+    return rule.MediaScope === 1 || rule.MediaScope === 'Series' ? 'Movies + entire matching TV series'
+                                                                 : 'Movies + matching TV episodes';
+}
+function targetSummary(rule)
+{
+    var parts = [];
+    if (rule.ApplyToAllUsers)
+        return 'All users';
+    if (rule.TargetUserIds.length)
+        parts.push(
+            rule.TargetUserIds.length + ' selected user' + (rule.TargetUserIds.length === 1 ? '' : 's'));
+    if (rule.ApplyToNewUsersByDefault)
+        parts.push('new users');
+    if (rule.UsernameRegex)
+        parts.push('usernames matching ' + rule.UsernameRegex);
+    return parts.length ? parts.join(' · ') : 'No users selected';
+}
+function targetDetail(rule)
+{
+    var selected = users.filter(function(u) { return rule.TargetUserIds.indexOf(u.Id) >= 0; })
+                       .map(function(u) { return u.Name; });
+    return targetSummary(rule) + (selected.length ? ' — Selected: ' + selected.join(', ') : '');
+}
+function conditionSummary(c)
+{
+    return (c.TopicName || 'Topic #' + c.TopicId) + ': ' + c.MinYesPercentage + '% yes, at least '
+        + c.MinTotalReports + ' report' + (c.MinTotalReports === 1 ? '' : 's');
+}
+function property(parent, label, value)
+{
+    var row = el('div', undefined, 'tg-property');
+    row.appendChild(el('dt', label));
+    row.appendChild(el('dd', value));
+    parent.appendChild(row);
+}
+function empty(parent, message) { parent.appendChild(el('p', message, 'fieldDescription tg-empty')); }
+function focusRule(ruleId)
+{
+    var card = Array.from(page.querySelectorAll('.tg-rule'))
+                   .find(function(n) { return n.dataset.ruleId === ruleId; });
+    if (card)
+        card.querySelector('.tg-rule-name').focus();
+    else
+        id('tg-add-rule').focus();
+}
+function closeMenus()
+{
+    page.querySelectorAll('.tg-menu').forEach(function(menu) {
+        menu.hidden = true;
+        var trigger = menu.parentNode.querySelector('[aria-haspopup]');
+        if (trigger)
+            trigger.setAttribute('aria-expanded', 'false');
+    });
+}
+function ruleMenu(parent, rule, index)
+{
+    var wrap = el('div', undefined, 'tg-menu-wrap'), menu = el('div', undefined, 'paperList tg-menu');
+    menu.id = 'tg-rule-menu-' + index;
+    menu.hidden = true;
+    menu.setAttribute('role', 'menu');
+    var trigger = button('Actions for ' + (rule.Name || 'rule'), function() {
+        var open = menu.hidden;
+        closeMenus();
+        menu.hidden = !open;
+        trigger.setAttribute('aria-expanded', String(open));
+        if (open)
+            menu.querySelector('button').focus();
+    }, 'more_vert', true);
+    trigger.setAttribute('aria-haspopup', 'menu');
+    trigger.setAttribute('aria-controls', menu.id);
+    trigger.setAttribute('aria-expanded', 'false');
+    function action(label, fn, ic, disabled)
+    {
+        var b = button(label, function() {
+            closeMenus();
+            fn();
+        }, ic);
+        b.className = 'emby-button button-flat';
+        b.setAttribute('role', 'menuitem');
+        b.tabIndex = -1;
+        b.disabled = !!disabled;
+        menu.appendChild(b);
+    }
+    action('Edit', function() { openEditor(index); }, 'edit');
+    action('Clone', function() {
+        var copy = JSON.parse(JSON.stringify(rule));
+        copy.Id = guid();
+        copy.Name = (rule.Name || 'Rule') + ' (copy)';
+        configuration.Rules.splice(index + 1, 0, copy);
+        expandedRules.add(copy.Id);
+        dirty();
+        renderOverview();
+        focusRule(copy.Id);
+    }, 'content_copy');
+    action(rule.Enabled ? 'Disable' : 'Enable', function() {
+        rule.Enabled = !rule.Enabled;
+        dirty();
+        renderOverview();
+        focusRule(rule.Id);
+    }, rule.Enabled ? 'pause_circle_outline' : 'play_circle_outline');
+    action('Move up', function() { moveRule(index, -1); }, 'arrow_upward', index === 0);
+    action('Move down', function() { moveRule(index, 1); }, 'arrow_downward',
+        index === configuration.Rules.length - 1);
+    action('Delete', function() {
+        configuration.Rules.splice(index, 1);
+        expandedRules.delete(rule.Id);
+        dirty();
+        renderOverview();
+        var nextRule = configuration.Rules[Math.min(index, configuration.Rules.length - 1)];
+        focusRule(nextRule ? nextRule.Id : '');
+    }, 'delete');
+    menu.onkeydown = function(e) {
+        var choices = Array.from(menu.querySelectorAll('button:not(:disabled)')),
+            at = choices.indexOf(document.activeElement);
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeMenus();
+            trigger.focus();
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            choices[(at + choices.length + (e.key === 'ArrowDown' ? 1 : -1)) % choices.length].focus();
+        } else if (e.key === 'Home' || e.key === 'End') {
+            e.preventDefault();
+            choices[e.key === 'Home' ? 0 : choices.length - 1].focus();
+        } else if (e.key === 'Tab')
+            closeMenus();
+    };
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+    parent.appendChild(wrap);
+}
+function renderOverview()
+{
+    var list = id('tg-rule-list');
+    list.replaceChildren();
+    if (!configuration.Rules.length) {
+        var panel = el('div', undefined, 'paperList tg-panel');
+        empty(panel, 'No rules yet. Add a rule, choose topics and select users.');
+        list.appendChild(panel);
+        return;
+    }
+    configuration.Rules.forEach(function(rule, index) {
+        var card = el('article', undefined, 'paperList tg-panel tg-rule');
+        card.dataset.ruleId = rule.Id;
+        var header = el('div', undefined, 'tg-panel-header'),
+            details = el('div', undefined, 'tg-rule-details');
+        details.id = 'tg-summary-' + index;
+        details.hidden = !expandedRules.has(rule.Id);
+        var toggle = button(rule.Name || 'Unnamed rule', function() {
+            details.hidden = !details.hidden;
+            if (details.hidden)
+                expandedRules.delete(rule.Id);
+            else
+                expandedRules.add(rule.Id);
+            toggle.setAttribute('aria-expanded', String(!details.hidden));
+            toggle.querySelector('.material-icons').textContent
+                = details.hidden ? 'chevron_right' : 'expand_more';
+        }, details.hidden ? 'chevron_right' : 'expand_more');
+        toggle.className = 'emby-button button-flat tg-disclosure-button tg-rule-name';
+        toggle.setAttribute('aria-controls', details.id);
+        toggle.setAttribute('aria-expanded', String(!details.hidden));
+        header.appendChild(toggle);
+        var meta = el('div', undefined, 'fieldDescription tg-meta');
+        if (!rule.Enabled)
+            meta.appendChild(el('span', 'Disabled'));
+        meta.appendChild(el('span',
+            rule.Groups.reduce(function(sum, g) { return sum + g.Conditions.length; }, 0) + ' topics'));
+        meta.appendChild(el('span',
+            rule.MediaScope === 1 || rule.MediaScope === 'Series' ? 'Movies · TV series'
+                                                                  : 'Movies · TV episodes'));
+        header.appendChild(meta);
+        ruleMenu(header, rule, index);
+        card.appendChild(header);
+        details.appendChild(el('h3', 'Conditions', 'sectionTitle'));
+        var conditions = el('div', undefined, 'tg-expression');
+        rule.Groups.forEach(function(g, gi) {
+            if (gi)
+                conditions.appendChild(
+                    el('p', operator(rule.RootOperator) === 'And' ? 'AND' : 'OR', 'fieldDescription'));
+            conditions.appendChild(el('code', groupSummary(g), 'tg-code'));
+        });
+        details.appendChild(conditions);
+        details.appendChild(el('h3', 'Properties', 'sectionTitle'));
+        var props = el('dl', undefined, 'tg-property-list');
+        property(props, 'Content', scope(rule));
+        property(props, 'Users', targetDetail(rule));
+        property(props, 'Status', rule.Enabled ? 'Enabled' : 'Disabled');
+        property(props, 'Missing data',
+            rule.FailClosed ? 'Hide content if undecided' : 'Keep content available if undecided');
+        property(props, 'Rule ID', rule.Id);
+        details.appendChild(props);
+        var actions = el('div', undefined, 'tg-actions');
+        actions.appendChild(button('Edit rule', function() { openEditor(index); }, 'edit'));
+        details.appendChild(actions);
+        card.appendChild(details);
+        list.appendChild(card);
+    });
+}
+function moveRule(index, direction)
+{
+    var next = index + direction;
+    if (next < 0 || next >= configuration.Rules.length)
+        return;
+    var rule = configuration.Rules.splice(index, 1)[0];
+    configuration.Rules.splice(next, 0, rule);
+    dirty();
+    renderOverview();
+    focusRule(rule.Id);
+}
+function openEditor(index)
+{
+    editorIndex = index;
+    id('tg-rule-overview').hidden = true;
+    id('tg-rule-editor').hidden = false;
+    renderEditor();
+}
+function closeEditor()
+{
+    editorIndex = -1;
+    id('tg-rule-editor').replaceChildren();
+    id('tg-rule-editor').hidden = true;
+    id('tg-rule-overview').hidden = false;
+    renderOverview();
+}
+function topicPicker(parent, c, onChoose)
+{
+    var wrapper = el('div', undefined, 'tg-picker'), row = el('div', undefined, 'tg-search-row'),
+        container = el('div', undefined, 'inputContainer'), input = el('input', undefined, 'emby-input');
+    input.id = 'tg-picker-' + (++fieldId);
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.value = c.TopicName || (c.TopicId > 0 ? 'Topic #' + c.TopicId : '');
+    var label = el('label', 'Does the Dog Die topic', 'inputLabel');
+    label.htmlFor = input.id;
+    container.appendChild(label);
+    container.appendChild(input);
+    row.appendChild(container);
+    var list = el('div', undefined, 'paperList tg-topic-options');
+    list.id = input.id + '-list';
+    list.hidden = true;
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Cached Does the Dog Die topics');
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', list.id);
+    input.setAttribute('aria-expanded', 'false');
+    var current = [], active = -1;
+    function close()
+    {
+        list.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        input.value = c.TopicName || (c.TopicId > 0 ? 'Topic #' + c.TopicId : '');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Show topics');
+        toggle.title = 'Show topics';
+        toggle.querySelector('.material-icons').textContent = 'expand_more';
+        input.removeAttribute('aria-activedescendant');
+        active = -1;
+    }
+    function choose(t)
+    {
+        c.TopicId = t.Id;
+        c.TopicName = t.Name;
+        input.value = t.Name;
+        close();
+        onChoose(t);
+        dirty();
+        input.focus();
+    }
+    function highlight(index)
+    {
+        if (!current.length)
+            return;
+        active = (index + current.length) % current.length;
+        list.querySelectorAll('[role=option]').forEach(function(o, i) {
+            o.setAttribute('aria-selected', String(i === active));
+            if (i === active) {
+                input.setAttribute('aria-activedescendant', o.id);
+                o.scrollIntoView({ block : 'nearest' });
+            }
+        });
+    }
+    function show(all)
+    {
+        var query = all ? '' : input.value.trim().toLowerCase();
+        current = topics.filter(function(t) {
+            return !query || t.Name.toLowerCase().indexOf(query) >= 0 || String(t.Id) === query
+                || String(t.Keywords || '').toLowerCase().indexOf(query) >= 0
+                || String(t.Category || '').toLowerCase().indexOf(query) >= 0
+                || String(t.SuperCategory || '').toLowerCase().indexOf(query) >= 0;
+        });
+        list.replaceChildren();
+        active = -1;
+        var groups = Object.create(null);
+        current.forEach(function(t, index) {
+            var category = (t.SuperCategory ? t.SuperCategory + ' / ' : '') + (t.Category || 'Other topics');
+            if (!groups[category]) {
+                var group = el('div');
+                group.setAttribute('role', 'group');
+                group.setAttribute('aria-label', category);
+                group.appendChild(el('div', category, 'listItemBodyText secondary tg-category'));
+                groups[category] = group;
+                list.appendChild(group);
+            }
+            var option = button(t.Name, function() { choose(t); });
+            option.className = 'emby-button button-flat tg-topic-option';
+            option.id = list.id + '-' + index;
+            option.tabIndex = -1;
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', 'false');
+            option.onmousedown = function(e) { e.preventDefault(); };
+            groups[category].appendChild(option);
+        });
+        if (!current.length)
+            list.appendChild(el('p',
+                topics.length ? 'No topics match. Try another name or enter a manual ID.'
+                              : 'No cached topics. Refresh the catalogue in Cache or enter a manual ID.'));
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.setAttribute('aria-label', 'Hide topics');
+        toggle.title = 'Hide topics';
+        toggle.querySelector('.material-icons').textContent = 'expand_less';
+    }
+    var toggle = button('Show topics', function() {
+        if (list.hidden) {
+            show(true);
+            input.focus();
+        } else
+            close();
+    }, 'expand_more', true);
+    toggle.setAttribute('aria-controls', list.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    row.appendChild(toggle);
+    wrapper.appendChild(row);
+    wrapper.appendChild(list);
+    parent.appendChild(wrapper);
+    input.oninput = function() { show(false); };
+    input.onfocus = function() {
+        if (list.hidden)
+            input.select();
+    };
+    wrapper.closePicker = close;
+    input.onkeydown = function(e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (list.hidden)
+                show(true);
+            highlight(active < 0 ? (e.key === 'ArrowDown' ? 0 : current.length - 1)
+                                 : active + (e.key === 'ArrowDown' ? 1 : -1));
+        } else if (e.key === 'Enter' && !list.hidden) {
+            e.preventDefault();
+            if (active >= 0)
+                choose(current[active]);
+            else if (current.length === 1)
+                choose(current[0]);
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            close();
+        } else if (e.key === 'Tab')
+            close();
+    };
+    wrapper.addEventListener('focusout', function() {
+        setTimeout(function() {
+            if (!wrapper.contains(document.activeElement)) {
+                close();
+                input.value = c.TopicName || (c.TopicId > 0 ? 'Topic #' + c.TopicId : '');
+            }
+        }, 0);
+    });
+    return {
+        setValue : function() {
+            input.value = c.TopicName || (c.TopicId > 0 ? 'Topic #' + c.TopicId : '');
+            close();
+        }
+    };
+}
+
+function renderEditor()
+{
+    timers.forEach(clearTimeout);
+    timers = [];
+    var parent = id('tg-rule-editor');
+    parent.replaceChildren();
+    var rule = configuration.Rules[editorIndex];
+    if (!rule) {
+        closeEditor();
+        return;
+    }
+    parent.appendChild(button('Back to rules', closeEditor, 'arrow_back'));
+    parent.appendChild(el('h2', 'Edit rule', 'sectionTitle'));
+    var properties = el('section', undefined, 'paperList tg-panel');
+    var propertyFields = el('div', undefined, 'tg-pair');
+    properties.appendChild(el('h3', 'Rule properties', 'sectionTitle'));
+    properties.appendChild(propertyFields);
+    parent.appendChild(properties);
+    field(propertyFields, 'Rule name', rule.Name, function(v) { rule.Name = v; });
+    check(properties, 'Enable this rule', rule.Enabled, function(v) { rule.Enabled = v; });
+    properties.appendChild(
+        el('p', 'Movies are always included. For TV, choose what to hide when an episode matches.'));
+    select(propertyFields, 'TV filtering',
+        rule.MediaScope === 1 || rule.MediaScope === 'Series' ? 'Series' : 'Episode',
+        [
+            [ 'Episode', 'Hide matching episodes only' ],
+            [ 'Series', 'Hide the entire series if any episode matches' ]
+        ],
+        function(v) { rule.MediaScope = v; });
+    parent.appendChild(el('h3', 'Topics', 'sectionTitle'));
+    parent.appendChild(el('p',
+        'Each topic needs both thresholds. AND joins topics that must match together. OR adds an alternative. Topics joined with AND are checked together before OR.'));
+    var expression = el('p', undefined, 'tg-expression');
+    expression.id = 'tg-expression';
+    expression.setAttribute('aria-live', 'polite');
+    parent.appendChild(expression);
+    function updateExpression()
+    {
+        expression.textContent = 'Matches: '
+            + rule.Groups
+                  .map(function(g) {
+                      var terms = [], term = [];
+                      g.Conditions.forEach(function(c, index) {
+                          if (index && joinOperator(c, g) === 'Or') {
+                              terms.push(term.join(' AND '));
+                              term = [];
+                          }
+                          term.push(c.TopicName || 'Topic #' + c.TopicId);
+                      });
+                      if (term.length)
+                          terms.push(term.join(' AND '));
+                      return '('
+                          + terms.map(function(t) { return terms.length > 1 ? '(' + t + ')' : t; })
+                                .join(' OR ')
+                          + ')';
+                  })
+                  .join(operator(rule.RootOperator) === 'And' ? ' AND ' : ' OR ');
+    }
+    updateExpression();
+    if (rule.Groups.length > 1)
+        select(parent, 'Combine groups', operator(rule.RootOperator),
+            [ [ 'And', 'All groups (AND)' ], [ 'Or', 'Any group (OR)' ] ], function(v) {
+                rule.RootOperator = v;
+                updateExpression();
+            });
+    rule.Groups.forEach(function(g, gi) {
+        var section = el('section', undefined, 'paperList tg-group');
+        var groupHeader = el('div', undefined, 'tg-section-header');
+        groupHeader.appendChild(el('h4', 'Section ' + (gi + 1)));
+        var groupActions = el('div');
+        var gu = button('Move section up', function() {
+            var value = rule.Groups.splice(gi, 1)[0];
+            rule.Groups.splice(gi - 1, 0, value);
+            dirty();
+            renderEditor();
+        }, 'arrow_upward', true);
+        gu.disabled = gi === 0;
+        groupActions.appendChild(gu);
+        var gd = button('Move section down', function() {
+            var value = rule.Groups.splice(gi, 1)[0];
+            rule.Groups.splice(gi + 1, 0, value);
+            dirty();
+            renderEditor();
+        }, 'arrow_downward', true);
+        gd.disabled = gi === rule.Groups.length - 1;
+        groupActions.appendChild(gd);
+        groupHeader.appendChild(groupActions);
+        section.appendChild(groupHeader);
+        g.Conditions.forEach(function(c, ci) {
+            var box = el('article', undefined, 'paperList tg-topic');
+            var conditionHeader = el('div', undefined, 'tg-section-header');
+            conditionHeader.appendChild(el('h4', c.TopicName || 'Condition ' + (ci + 1)));
+            box.appendChild(conditionHeader);
+            if (ci)
+                select(box, 'Combine with the previous topics', joinOperator(c, g),
+                    [ [ 'And', 'AND — require this topic too' ], [ 'Or', 'OR — match this topic instead' ] ],
+                    function(v) {
+                        c.OperatorBefore = v;
+                        updateExpression();
+                    });
+
+            var picker = topicPicker(box, c, function(t) {
+                manualId.value = t.Id;
+                box.querySelector('h4').textContent = t.Name;
+                updateExpression();
+            });
+            var manual = disclosure(box, 'Enter a topic ID manually');
+            var manualId = field(manual, 'DTDD topic ID', c.TopicId, function(v) {
+                c.TopicId = v;
+                c.TopicName = '';
+                picker.setValue();
+                box.querySelector('h4').textContent = 'Topic #' + v;
+                updateExpression();
+            }, 'number', 1, 2147483647);
+            var thresholds = el('div', undefined, 'tg-pair');
+            box.appendChild(thresholds);
+            field(thresholds, 'Minimum yes votes (%)', c.MinYesPercentage,
+                function(v) { c.MinYesPercentage = v; }, 'number', 0, 100);
+            field(thresholds, 'Minimum total reports', c.MinTotalReports,
+                function(v) { c.MinTotalReports = v; }, 'number', 1, 2147483647);
+            if (g.Conditions.length > 1) {
+                var topicActions = el('div');
+                var topicUp = button('Move topic up', function() {
+                    var item = g.Conditions.splice(ci, 1)[0];
+                    g.Conditions.splice(ci - 1, 0, item);
+                    dirty();
+                    renderEditor();
+                }, 'arrow_upward', true);
+                topicUp.disabled = ci === 0;
+                topicActions.appendChild(topicUp);
+                var topicDown = button('Move topic down', function() {
+                    var item = g.Conditions.splice(ci, 1)[0];
+                    g.Conditions.splice(ci + 1, 0, item);
+                    dirty();
+                    renderEditor();
+                }, 'arrow_downward', true);
+                topicDown.disabled = ci === g.Conditions.length - 1;
+                topicActions.appendChild(topicDown);
+                conditionHeader.appendChild(topicActions);
+            }
+            if (g.Conditions.length > 1)
+                conditionHeader.appendChild(button('Remove topic', function() {
+                    g.Conditions.splice(ci, 1);
+                    dirty();
+                    renderEditor();
+                }, 'remove_circle_outline'));
+            section.appendChild(box);
+        });
+        var add = el('div', undefined, 'tg-search-row'), join = 'And';
+        select(add, 'Combine the next topic using', join,
+            [ [ 'And', 'AND — require another topic' ], [ 'Or', 'OR — add an alternative' ] ],
+            function(v) { join = v; });
+        add.appendChild(button('Add topic', function() {
+            var c = condition();
+            c.OperatorBefore = join;
+            g.Conditions.push(c);
+            dirty();
+            renderEditor();
+        }, 'add'));
+        section.appendChild(add);
+        if (rule.Groups.length > 1)
+            section.appendChild(button('Remove group', function() {
+                rule.Groups.splice(gi, 1);
+                dirty();
+                renderEditor();
+            }, 'delete'));
+        parent.appendChild(section);
+    });
+    var advanced = disclosure(parent, 'Advanced matching');
+    advanced.appendChild(el('p', 'Groups let you combine related topic conditions separately.'));
+    advanced.appendChild(button('Add condition group', function() {
+        rule.Groups.push(group());
+        dirty();
+        renderEditor();
+    }, 'add'));
+    check(advanced, 'Hide content when required report data is unavailable', rule.FailClosed,
+        function(v) { rule.FailClosed = v; });
+    advanced.open = rule.FailClosed;
+    renderUsers(parent, rule);
+    parent.appendChild(button('Done editing', function() {
+        if (validateEditor())
+            closeEditor();
+    }, 'check'));
+}
+function renderUsers(parent, rule)
+{
+    parent.appendChild(el('h3', 'Users', 'sectionTitle'));
+    var summary = el('p', 'Current targeting: ' + targetDetail(rule));
+    summary.id = 'tg-current-targets';
+    summary.setAttribute('aria-live', 'polite');
+    parent.appendChild(summary);
+    parent.appendChild(el('p', 'Selections combine. Any matching selection includes that user.'));
+    check(parent, 'All users', rule.ApplyToAllUsers, function(v) { rule.ApplyToAllUsers = v; });
+    var section = el('section', undefined, 'paperList tg-users');
+    section.appendChild(el('h4', 'Select individual users'));
+    var rows = el('div'), count = el('p', undefined, 'fieldDescription');
+    var search = field(section, 'Search users', '', filterUsers, 'search');
+    search.oninput = filterUsers;
+    section.appendChild(count);
+    section.appendChild(rows);
+    function filterUsers()
+    {
+        var q = search.value.trim().toLowerCase();
+        rows.replaceChildren();
+        var found = users.filter(function(u) { return u.Name.toLowerCase().indexOf(q) >= 0; });
+        count.textContent = found.length + ' users shown · ' + rule.TargetUserIds.length + ' selected';
+        found.forEach(function(u) {
+            var label = el('label', undefined, 'tg-user-row'), input = el('input');
+            input.type = 'checkbox';
+            input.id = 'tg-user-' + (++fieldId);
+            label.htmlFor = input.id;
+            input.checked = rule.TargetUserIds.indexOf(u.Id) >= 0;
+            input.onchange = function() {
+                rule.TargetUserIds = rule.TargetUserIds.filter(function(x) { return x !== u.Id; });
+                if (input.checked)
+                    rule.TargetUserIds.push(u.Id);
+                dirty();
+                count.textContent
+                    = found.length + ' users shown · ' + rule.TargetUserIds.length + ' selected';
+            };
+            label.appendChild(input);
+            label.appendChild(el('span', u.Name));
+            rows.appendChild(label);
+        });
+        if (!found.length)
+            rows.appendChild(el('p', 'No users match your search.'));
+    }
+    filterUsers();
+    parent.appendChild(section);
+    var automatic = disclosure(parent, 'Automatic user targeting');
+    automatic.open = !!(rule.UsernameRegex || rule.ApplyToNewUsersByDefault);
+    check(automatic, 'Newly created users by default', rule.ApplyToNewUsersByDefault,
+        function(v) { rule.ApplyToNewUsersByDefault = v; });
+    var preview = el('p', undefined, 'fieldDescription'), revision = 0, timer;
+    preview.setAttribute('aria-live', 'polite');
+    function match()
+    {
+        var current = ++revision, pattern = rule.UsernameRegex || '';
+        if (!pattern.trim()) {
+            preview.textContent
+                = 'Example: ^Kids matches usernames beginning with Kids. Matching is case sensitive.';
+            return;
+        }
+        preview.textContent = 'Checking usernames…';
+        request('Preview', 'GET', { pattern : pattern })
+            .then(function(matches) {
+                if (current === revision && preview.isConnected)
+                    preview.textContent = matches.length
+                        ? 'Matching users: ' + matches.map(function(u) { return u.Name; }).join(', ')
+                        : 'No current users match.';
+            })
+            .catch(function() {
+                if (current === revision && preview.isConnected)
+                    preview.textContent
+                        = 'Unable to preview. The expression may be invalid, too slow, or the server unavailable.';
+            });
+    }
+    field(automatic, 'Username regular expression', rule.UsernameRegex, function(v) {
+        rule.UsernameRegex = v;
+        revision++;
+        clearTimeout(timer);
+        timer = setTimeout(match, 350);
+        timers.push(timer);
+    });
+    automatic.appendChild(preview);
+    match();
+}
+function revealInvalid(input)
+{
+    var panel = input.closest('[role=tabpanel]');
+    if (panel)
+        id(panel.getAttribute('aria-labelledby')).click();
+    var p = input.parentElement;
+    while (p && p !== page) {
+        if (p.tagName === 'DETAILS' || p.getAttribute('role') === 'region')
+            p.open = true;
+        p = p.parentElement;
+    }
+    input.reportValidity();
+}
+function validateEditor()
+{
+    var invalid = id('tg-rule-editor').querySelector('input:invalid');
+    if (invalid) {
+        revealInvalid(invalid);
+        return false;
+    }
+    return true;
+}
+function validate()
+{
+    var invalid = page.querySelector('input:invalid');
+    if (invalid) {
+        revealInvalid(invalid);
+        return false;
+    }
+    for (var i = 0; i < configuration.Rules.length; i++) {
+        var r = configuration.Rules[i];
+        if (!r.Groups.length || r.Groups.some(function(g) {
+                return !g.Conditions.length || g.Conditions.some(function(c) {
+                    return !Number.isInteger(c.TopicId) || c.TopicId < 1 || c.TopicId > 2147483647
+                        || !Number.isFinite(c.MinYesPercentage) || c.MinYesPercentage < 0
+                        || c.MinYesPercentage > 100 || !Number.isInteger(c.MinTotalReports)
+                        || c.MinTotalReports < 1 || c.MinTotalReports > 2147483647;
+                });
+            })) {
+            id('tg-tab-rules').click();
+            openEditor(i);
+            status('Choose a valid topic ID and thresholds for each rule.');
+            return false;
+        }
+    }
+    return true;
+}
+async function save(apply)
+{
+    if (!loaded || !validate())
+        return;
+    configuration.ApiKey = id('tg-api-key').value.trim();
+    configuration.RequestsPerMinute = Number(id('tg-rate').value);
+    id('tg-save').disabled = true;
+    id('tg-apply').disabled = true;
+    status('Saving configuration…');
+    var saved = false;
+    try {
+        await ApiClient.updatePluginConfiguration(pluginId, configuration);
+        saved = true;
+        id('tg-dirty').textContent = 'All changes saved';
+        if (apply) {
+            status('Applying rules to your library. This may take a while…');
+            await request('Apply', 'POST');
+            status('Rules applied to your library.');
+            loadItems();
+        } else
+            status('Changes saved. Select Save and apply to update library filtering.');
+    } catch (e) {
+        status(saved
+                ? 'Changes were saved, but applying failed. Check the server connection and select Save and apply to retry.'
+                : 'Could not save. Your edits are still here; try again.');
+    } finally {
+        id('tg-save').disabled = false;
+        id('tg-apply').disabled = false;
+    }
+}
+async function loadItems()
+{
+    var current = ++itemRevision;
+    id('tg-item-list').textContent = 'Loading items…';
+    id('tg-items-prev').disabled = true;
+    id('tg-items-next').disabled = true;
+    try {
+        var result = await request('Items', 'GET', {
+            searchTerm : id('tg-item-search').value.trim(),
+            status : id('tg-item-status').value,
+            startIndex : itemStart,
+            limit : 25
+        });
+        if (current !== itemRevision)
+            return;
+        if (!result.Items.length && itemStart > 0) {
+            itemStart = Math.max(0, itemStart - 25);
+            return loadItems();
+        }
+        renderItems(result);
+    } catch (e) {
+        if (current === itemRevision)
+            id('tg-item-list').textContent
+                = 'Could not load applied items. Try refreshing after applying your rules.';
+    }
+}
+function renderItems(result)
+{
+    var list = id('tg-item-list');
+    list.replaceChildren();
+    var items = result.Items || [], total = result.TotalRecordCount || 0;
+    id('tg-items-prev').disabled = itemStart === 0;
+    id('tg-items-next').disabled = itemStart + items.length >= total;
+    if (!items.length) {
+        empty(list, 'No items match. Save and apply your rules, or try a different search.');
+        return;
+    }
+    list.appendChild(el('p', 'Showing ' + (itemStart + 1) + '–' + (itemStart + items.length) + ' of ' + total,
+        'fieldDescription'));
+    items.forEach(function(item) {
+        var row = el('div', undefined, 'tg-list-row');
+        if (item.ImageItemId && item.ImageTag) {
+            var image = el('img', undefined, 'tg-title-image');
+            image.alt = '';
+            image.loading = 'lazy';
+            image.src = ApiClient.getImageUrl(item.ImageItemId,
+                { type : item.ImageType, tag : item.ImageTag, index : item.ImageIndex || 0, maxWidth : 240 });
+            image.onerror = function() {
+                var fallback = el('div', undefined, 'tg-title-image tg-image-placeholder');
+                fallback.appendChild(icon('movie'));
+                this.replaceWith(fallback);
+            };
+            row.appendChild(image);
+        }
+        if (!item.ImageItemId || !item.ImageTag) {
+            var fallback = el('div', undefined, 'tg-title-image tg-image-placeholder');
+            fallback.appendChild(icon('movie'));
+            row.appendChild(fallback);
+        }
+        var body = el('div', undefined, 'tg-list-body');
+        body.appendChild(el('div', item.Name));
+        var context = item.Context || '';
+        if (/^\(?\d{4}\)?$/.test(context))
+            context = '';
+        body.appendChild(el('div', [ item.Type, context ].filter(Boolean).join(' · '), 'fieldDescription'));
+        body.appendChild(
+            el('div', (item.RuleNames || []).join(', ') || 'No matching rule', 'fieldDescription'));
+        row.appendChild(body);
+        row.appendChild(el('div',
+            item.IsExcluded     ? 'Ignored'
+                : item.IsTagged ? 'Applied'
+                                : 'Not applied',
+            'fieldDescription tg-item-state'));
+        row.appendChild(
+            button(item.IsExcluded ? 'Stop ignoring ' + item.Name : 'Ignore ' + item.Name, async function() {
+                this.disabled = true;
+                try {
+                    await request('Items/' + encodeURIComponent(item.Id) + '/Exclude',
+                        item.IsExcluded ? 'DELETE' : 'POST');
+                    status(item.IsExcluded ? 'Item exclusion removed and library filtering updated.'
+                                           : 'Item ignored and library filtering updated.');
+                    await loadItems();
+                } catch (e) {
+                    status('Could not update this item. Try again.');
+                    this.disabled = false;
+                }
+            }, item.IsExcluded ? 'undo' : 'visibility', true));
+        list.appendChild(row);
+    });
+}
+id('tg-items-prev').onclick = function() {
+    itemStart = Math.max(0, itemStart - 25);
+    loadItems();
+};
+id('tg-items-next').onclick = function() {
+    itemStart += 25;
+    loadItems();
+};
+id('tg-item-status').onchange = function() {
+    itemStart = 0;
+    loadItems();
+};
+id('tg-item-search').oninput = function() {
+    clearTimeout(itemSearchTimer);
+    itemSearchTimer = setTimeout(function() {
+        itemStart = 0;
+        loadItems();
+    }, 350);
+};
+page.addEventListener('pointerdown', function(e) {
+    if (!e.target.closest('.tg-menu-wrap'))
+        closeMenus();
+    page.querySelectorAll('.tg-picker').forEach(function(picker) {
+        if (!picker.contains(e.target) && picker.closePicker)
+            picker.closePicker();
+    });
+});
+page.querySelectorAll('[role=tab]').forEach(function(tab, index) {
+    tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    tab.onkeydown = function(e) {
+        var tabs = Array.from(page.querySelectorAll('[role=tab]'));
+        var next;
+        if (e.key === 'ArrowRight')
+            next = (index + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft')
+            next = (index + tabs.length - 1) % tabs.length;
+        else if (e.key === 'Home')
+            next = 0;
+        else if (e.key === 'End')
+            next = tabs.length - 1;
+        else
+            return;
+        e.preventDefault();
+        tabs[next].click();
+        tabs[next].focus();
+    };
+    tab.onclick = function() {
+        page.querySelectorAll('[role=tab]').forEach(function(t) {
+            var active = t === tab;
+            t.setAttribute('aria-selected', String(active));
+            t.classList.toggle('emby-tab-button-active', active);
+            t.tabIndex = active ? 0 : -1;
+            id(t.getAttribute('aria-controls')).hidden = !active;
+        });
+        if (tab.id === 'tg-tab-items' && loaded)
+            loadItems();
+        if (tab.id === 'tg-tab-cache' && loaded)
+            loadCache();
+        closeMenus();
+    };
+});
+id('tg-add-rule').onclick = function() {
+    if (!loaded)
+        return;
+    configuration.Rules.push({
+        Id : guid(),
+        Name : 'New rule',
+        Enabled : true,
+        MediaScope : 'Episode',
+        RootOperator : 'And',
+        Groups : [ group() ],
+        FailClosed : false,
+        ApplyToAllUsers : false,
+        ApplyToNewUsersByDefault : false,
+        TargetUserIds : [],
+        UsernameRegex : ''
+    });
+    dirty();
+    openEditor(configuration.Rules.length - 1);
+};
+['tg-api-key', 'tg-rate'].forEach(function(key) { id(key).addEventListener('input', dirty); });
+id('tg-form').onsubmit = function(e) {
+    e.preventDefault();
+    save(false);
+};
+id('tg-apply').onclick = function() { save(true); };
+async function cacheAction(b, path, data, message)
+{
+    b.disabled = true;
+    status('Working…');
+    try {
+        var result = await request(path, 'POST', data);
+        if (path === 'Cache/Refresh'
+            && (!result || result.IsAvailable !== true || result.IsStale === true || result.Error)) {
+            status(result && result.IsAvailable
+                    ? 'Force refresh failed. Previously stored reports remain available; their successful-fetch time was not changed.'
+                    : 'Force refresh failed. No updated reports are available. Check your saved API key and connection.');
+        } else
+            status(message);
+        if (path === 'Cache/Clear' || path === 'Cache/Refresh') {
+            cacheStart = 0;
+            loadCache();
+        }
+    } catch (e) {
+        status('Cache operation failed. Check your saved API key and server connection.');
+    } finally {
+        b.disabled = false;
+    }
+}
+id('tg-clear-cache').onclick
+    = function() { cacheAction(this, 'Cache/Clear', undefined, 'Cached reports cleared.'); };
+id('tg-refresh-cache').onclick = function() {
+    var value = id('tg-imdb').value.trim();
+    if (!/^tt\d+$/.test(value)) {
+        status('Enter an IMDb ID such as tt1234567.');
+        return;
+    }
+    cacheAction(this, 'Cache/Refresh', { imdbId : value }, 'Title reports refreshed.');
+};
+function restoreTopicNames()
+{
+    configuration.Rules.forEach(function(r) {
+        r.Groups.forEach(function(g) {
+            g.Conditions.forEach(function(c) {
+                var topic = topics.find(function(t) { return t.Id === c.TopicId; });
+                if (topic)
+                    c.TopicName = topic.Name;
+            });
+        });
+    });
+}
+async function topicStatus()
+{
+    try {
+        var info = await request('Topics/Status');
+        id('tg-topic-status').textContent = info.Available
+            ? info.Count + ' topics cached' + (info.IsStale ? ' · Due for refresh.' : ' · Not due yet.')
+                + (info.UpdatedAt ? ' Last successful fetch: ' + dateText(info.UpdatedAt) + '.' : '')
+                + (info.NextRefreshAt ? ' Refresh eligible after: ' + dateText(info.NextRefreshAt) + '.' : '')
+            : 'No cached topics. Save your API key and refresh the catalogue.';
+    } catch (e) {
+        id('tg-topic-status').textContent
+            = topics.length ? topics.length + ' cached topics.' : 'Unable to check the topic catalogue.';
+    }
+}
+id('tg-topics-refresh').onclick = async function() {
+    this.disabled = true;
+    id('tg-topic-status').textContent = 'Refreshing topic catalogue…';
+    try {
+        var refreshResult = await request('Topics/Refresh', 'POST', { refresh : true });
+        topics = await request('Topics');
+        restoreTopicNames();
+        if (editorIndex >= 0)
+            renderEditor();
+        else
+            renderOverview();
+        await topicStatus();
+        status(refreshResult && refreshResult.Available === true && refreshResult.IsStale !== true
+                    && !refreshResult.Error
+                ? 'Topic catalogue refreshed.'
+                : 'Topic catalogue refresh failed. Previously stored topics were preserved; no new successful fetch was recorded.');
+    } catch (e) {
+        status(
+            'Topic catalogue refresh failed. Check your saved API key and connection. Stored data was not removed.');
+        id('tg-topic-status').textContent
+            = 'Could not refresh topics. Check your saved API key and connection. Stored data was not removed.';
+    } finally {
+        this.disabled = false;
+    }
+};
+id('tg-topics-clear').onclick = async function() {
+    this.disabled = true;
+    try {
+        await request('Topics/Cache', 'DELETE');
+        topics = [];
+        if (editorIndex >= 0)
+            renderEditor();
+        await topicStatus();
+        status('Stored topic catalogue cleared. Title reports were retained.');
+    } catch (e) {
+        status('Could not clear the topic catalogue. Try again.');
+    } finally {
+        this.disabled = false;
+    }
+};
+function dateText(value)
+{
+    if (!value)
+        return 'Unknown';
+    var d = new Date(value);
+    return Number.isNaN(d.getTime()) ? 'Unknown' : d.toLocaleString();
+}
+async function loadCache()
+{
+    var revision = ++cacheRevision, list = id('tg-cache-list');
+    list.textContent = 'Loading stored reports…';
+    id('tg-cache-prev').disabled = true;
+    id('tg-cache-next').disabled = true;
+    try {
+        var result = await request('Cache/Items', 'GET', {
+            searchTerm : id('tg-cache-search').value.trim(),
+            status : id('tg-cache-status').value,
+            startIndex : cacheStart,
+            limit : 25
+        });
+        if (revision !== cacheRevision)
+            return;
+        if (!result.Items.length && cacheStart > 0) {
+            cacheStart = Math.max(0, cacheStart - 25);
+            return loadCache();
+        }
+        renderCache(result);
+    } catch (e) {
+        if (revision === cacheRevision)
+            list.textContent = 'Could not read the cache. Try reloading this view.';
+    }
+}
+function renderCache(result)
+{
+    var list = id('tg-cache-list');
+    list.replaceChildren();
+    var items = result.Items || [], total = result.TotalRecordCount || 0;
+    id('tg-cache-prev').disabled = cacheStart === 0;
+    id('tg-cache-next').disabled = cacheStart + items.length >= total;
+    if (!items.length) {
+        empty(list, 'No cached titles match. Cached reports appear after a library metadata refresh.');
+        return;
+    }
+    list.appendChild(
+        el('p', 'Showing ' + (cacheStart + 1) + '–' + (cacheStart + items.length) + ' of ' + total,
+            'fieldDescription'));
+    items.forEach(function(item, index) {
+        var entry = el('div'), row = el('div', undefined, 'tg-list-row'), details = el('div');
+        details.id = 'tg-cache-details-' + index;
+        details.hidden = true;
+        var toggle = button(
+            (item.Name || item.ImdbId) + (item.Context ? ' · ' + item.Context : ''), async function() {
+                details.hidden = !details.hidden;
+                toggle.setAttribute('aria-expanded', String(!details.hidden));
+                toggle.querySelector('.material-icons').textContent
+                    = details.hidden ? 'chevron_right' : 'expand_more';
+                if (details.hidden || details.dataset.loaded)
+                    return;
+                details.textContent = 'Reading stored topics…';
+                try {
+                    var detail = await request('Cache/Items/' + encodeURIComponent(item.ImdbId));
+                    if (!details.isConnected)
+                        return;
+                    renderCacheDetail(details, detail);
+                    details.dataset.loaded = 'true';
+                } catch (e) {
+                    details.textContent = 'Could not read this cached title. Close and reopen to retry.';
+                }
+            }, 'chevron_right');
+        toggle.className = 'emby-button button-flat tg-disclosure-button tg-list-body';
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-controls', details.id);
+        row.appendChild(toggle);
+        var meta = el('div', undefined, 'fieldDescription tg-meta');
+        meta.appendChild(el('span', item.IsStale ? 'Due for refresh' : 'Not due yet'));
+        meta.appendChild(el('span', item.TopicCount + ' topics'));
+        meta.appendChild(el('span', 'Fetched ' + dateText(item.StoredAt)));
+        row.appendChild(meta);
+        entry.appendChild(row);
+        entry.appendChild(details);
+        list.appendChild(entry);
+    });
+}
+function renderCacheDetail(parent, item)
+{
+    parent.replaceChildren();
+    var props = el('dl', undefined, 'tg-property-list');
+    property(props, 'Title', item.Name || item.ImdbId);
+    if (item.Context)
+        property(props, 'Context', item.Context);
+    property(props, 'IMDb ID', item.ImdbId);
+    property(props, 'Last successful fetch', dateText(item.StoredAt));
+    if (item.NextRefreshAt)
+        property(props, 'Refresh eligible after', dateText(item.NextRefreshAt));
+    property(props, 'Refresh status',
+        item.IsStale ? 'Due for refresh — stored reports remain available'
+                     : 'Not due yet — stored reports retained');
+    if (item.Type)
+        property(props, 'Content type', item.Type);
+    parent.appendChild(props);
+    parent.appendChild(el('h3', 'Stored topic reports', 'sectionTitle'));
+    var scroll = el('div', undefined, 'scrollX'), table = el('table', undefined, 'tg-table');
+    var head = el('thead'), row = el('tr');
+    ['Topic', 'Yes', 'No', 'Total', 'Yes %'].forEach(function(label) {
+        var th = el('th', label);
+        th.scope = 'col';
+        row.appendChild(th);
+    });
+    head.appendChild(row);
+    table.appendChild(head);
+    var body = el('tbody');
+    (item.Topics || []).forEach(function(topic) {
+        var tr = el('tr');
+        [topic.Name || 'Topic #' + topic.TopicId, topic.YesSum, topic.NoSum, topic.TotalReports,
+            topic.YesPercentage == null ? 'No reports' : Number(topic.YesPercentage).toFixed(1) + '%']
+            .forEach(function(value) { tr.appendChild(el('td', String(value))); });
+        body.appendChild(tr);
+    });
+    table.appendChild(body);
+    scroll.appendChild(table);
+    parent.appendChild(scroll);
+    var actions = el('div', undefined, 'tg-actions');
+    actions.appendChild(button('Force refresh this title', function() {
+        cacheAction(this, 'Cache/Refresh', { imdbId : item.ImdbId }, 'Title reports refreshed.');
+    }, 'refresh'));
+    actions.appendChild(button('Clear stored data for this title', function() {
+        cacheAction(this, 'Cache/Clear', { imdbId : item.ImdbId }, 'Stored reports for this title cleared.');
+    }, 'delete_sweep'));
+    parent.appendChild(actions);
+    if (!item.Topics || !item.Topics.length)
+        empty(parent, 'No topic reports are stored for this title.');
+}
+id('tg-load-cache').onclick = function() {
+    cacheStart = 0;
+    loadCache();
+};
+id('tg-cache-prev').onclick = function() {
+    cacheStart = Math.max(0, cacheStart - 25);
+    loadCache();
+};
+id('tg-cache-next').onclick = function() {
+    cacheStart += 25;
+    loadCache();
+};
+id('tg-cache-status').onchange = function() {
+    cacheStart = 0;
+    loadCache();
+};
+id('tg-cache-search').oninput = function() {
+    clearTimeout(cacheSearchTimer);
+    cacheSearchTimer = setTimeout(function() {
+        cacheStart = 0;
+        loadCache();
+    }, 350);
+};
+
+page.addEventListener('pageshow', async function() {
+    var current = ++generation;
+    loaded = false;
+    id('tg-save').disabled = true;
+    id('tg-apply').disabled = true;
+    status('Loading configuration…');
+    try {
+        var data = await Promise.all([
+            ApiClient.getPluginConfiguration(pluginId), request('Users'),
+            request('Topics').catch(function() { return []; })
+        ]);
+        if (current !== generation)
+            return;
+        configuration = data[0];
+        users = data[1];
+        topics = data[2];
+        configuration.Rules = configuration.Rules || [];
+        configuration.Rules.forEach(function(r) {
+            r.TargetUserIds = r.TargetUserIds || [];
+            r.Groups = r.Groups || [];
+            r.Groups.forEach(function(g) {
+                g.Conditions = g.Conditions || [];
+                g.Conditions.forEach(function(c) {
+                    var topic = topics.find(function(t) { return t.Id === c.TopicId; });
+                    if (topic)
+                        c.TopicName = topic.Name;
+                });
+            });
+        });
+        id('tg-api-key').value = configuration.ApiKey || '';
+        id('tg-rate').value = configuration.RequestsPerMinute;
+        closeEditor();
+        loaded = true;
+        id('tg-save').disabled = false;
+        id('tg-apply').disabled = false;
+        id('tg-dirty').textContent = 'Save changes, then apply them to your library.';
+        status('Ready.');
+        topicStatus();
+        ApiClient
+            .ajax({ type : 'GET', url : ApiClient.getUrl('TriggerGuard/Branding/Logo'), dataType : 'text' })
+            .then(function(svg) {
+                if (current !== generation)
+                    return;
+                id('tg-dtdd-logo').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+                id('tg-dtdd-logo').hidden = false;
+            })
+            .catch(function() { });
+    } catch (e) {
+        status('Could not load configuration. Reopen this page to retry.');
+    }
+});
+var maintenance = id('tg-cache-maintenance');
+var catalogue = id('tg-topic-status').closest('.verticalSection');
+catalogue.className = 'paperList tg-panel';
+maintenance.appendChild(catalogue);
+var cacheControls = el('div', undefined, 'paperList tg-panel');
+cacheControls.appendChild(el('h3', 'Report cache maintenance', 'sectionTitle'));
+cacheControls.appendChild(el('p',
+    'Force refresh contacts Does the Dog Die and bypasses the seven-day age check. Clear removes stored reports; it does not refresh them. Save connection changes first.',
+    'fieldDescription'));
+cacheControls.appendChild(id('tg-clear-cache'));
+cacheControls.appendChild(id('tg-imdb').closest('.inputContainer'));
+cacheControls.appendChild(id('tg-refresh-cache'));
+maintenance.appendChild(cacheControls);
+id('tg-api-key').closest('.inputContainer').classList.add('paperList', 'tg-panel');
+id('tg-dtdd-credit').className = 'paperList tg-panel';
+var itemControls = el('div', undefined, 'paperList tg-panel'), itemFields = el('div', undefined, 'tg-pair');
+var itemSection = id('tg-items');
+itemSection.insertBefore(itemControls, id('tg-load-items'));
+itemFields.appendChild(id('tg-item-search').closest('.inputContainer'));
+itemFields.appendChild(id('tg-item-status').closest('.selectContainer'));
+itemControls.appendChild(itemFields);
+itemControls.appendChild(id('tg-load-items'));
+page.querySelectorAll('details').forEach(function(details) {
+    var title = details.querySelector('summary').textContent;
+    var holder = el('div', undefined, 'paperList tg-panel');
+    details.parentNode.insertBefore(holder, details);
+    var content = disclosure(holder, title);
+    Array.from(details.childNodes).forEach(function(child) {
+        if (child.nodeName !== 'SUMMARY')
+            content.appendChild(child);
+    });
+    details.remove();
+});
+page.addEventListener('pagehide', function() {
+    generation++;
+    itemRevision++;
+    cacheRevision++;
+    clearTimeout(cacheSearchTimer);
+    clearTimeout(itemSearchTimer);
+    timers.forEach(clearTimeout);
+});
+})();
+</script>
+</div>
+</body>
+</html>
