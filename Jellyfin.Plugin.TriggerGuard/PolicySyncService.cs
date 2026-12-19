@@ -27,9 +27,9 @@ public sealed class PolicySyncService(ILibraryManager library, IUserManager user
 
     public async Task SyncMetadataAsync(IProgress<double> progress, CancellationToken cancellationToken)
     {
-        // Respect the same seven-day successful-refresh threshold as item lookups.
-        await provider.Current.RefreshTopicsAsync(false, cancellationToken).ConfigureAwait(false);
+        // Import a shared catalogue before considering a remote refresh.
         await SyncItemsAsync(GetItems(), progress, cancellationToken).ConfigureAwait(false);
+        await provider.Current.RefreshTopicsAsync(false, cancellationToken).ConfigureAwait(false);
         await ApplyAsync(progress, cancellationToken).ConfigureAwait(false);
     }
 
@@ -42,14 +42,23 @@ public sealed class PolicySyncService(ILibraryManager library, IUserManager user
     private async Task SyncItemsAsync(IEnumerable<BaseItem> items, IProgress<double> progress, CancellationToken cancellationToken)
     {
         var client = provider.Current;
-        var ids = items.Select(ImdbId).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        for (var index = 0; index < ids.Length; index++)
+        var batch = items.ToArray();
+        var episodeIds = GetItems().OfType<Episode>().Select(ImdbId).Where(id => id is not null).Select(id => id!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        await provider.ImportEnhancedAsync(EnhancedImportTargets.Create(batch, client.IsRefreshDue, episodeIds), cancellationToken).ConfigureAwait(false);
+        var ids = EnhancedImportTargets.DirectLookupIds(batch);
+        for (var index = 0; index < ids.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             // Shared by scheduled/manual task runs and newly added items; only targeted force bypasses eligibility.
             await client.LookupAsync(ids[index]!, false, cancellationToken).ConfigureAwait(false);
-            progress.Report((index + 1d) / Math.Max(1, ids.Length) * 100);
+            progress.Report((index + 1d) / Math.Max(1, ids.Count) * 100);
         }
+    }
+
+    public Task<EnhancedImportSummary> ImportEnhancedOnlyAsync(CancellationToken cancellationToken)
+    {
+        var client = provider.Current;
+        return provider.ImportEnhancedAsync(EnhancedImportTargets.Create(GetItems(), client.IsRefreshDue), cancellationToken);
     }
 
     private IReadOnlyList<BaseItem> GetItems() => library.GetItemList(new InternalItemsQuery

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.5.0 — 2026-12-19
+
+- Optional default-on read-only reuse of a detected Jellyfin Enhanced DTDD cache with a saved opt-out.
+- Exact movie/series TMDB matching, original timestamps, and no whole-series data for episodes.
+- Administrator import-only action performs no external requests or library/user policy writes.
+- Per-title source display and shared freshness: found 30 days, confirmed misses 14 days, transient failures 1 hour, catalogue 30 days.
+- Preserve weekly scheduled checks, saved custom schedules, successful retained data, and explicit force refresh.
+
 ## 0.1.4.0 — 2026-12-18
 
 First public release. Earlier entries record development milestones.

@@ -70,7 +70,7 @@ public sealed class CacheInspectionTests
         var path = Path.Combine(Path.GetTempPath(), "triggerguard-inspect-" + Guid.NewGuid() + ".json");
         try
         {
-            var timestamp = DateTimeOffset.UtcNow.AddDays(-8);
+            var timestamp = DateTimeOffset.UtcNow.AddDays(-31);
             await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new Dictionary<string, DtddClient.CacheEntry>
                 { ["tt42"] = new(timestamp, [new TopicStat(153, 4, 1)]) }));
             using var http = new HttpClient(new NeverSend());

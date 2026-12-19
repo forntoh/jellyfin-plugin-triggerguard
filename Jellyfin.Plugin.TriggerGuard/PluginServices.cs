@@ -99,7 +99,7 @@ public sealed class SyncMetadataTask(PolicySyncService sync) : IScheduledTask
 {
     public string Name => "Sync DoesTheDogDie Metadata";
     public string Key => "TriggerGuardSyncMetadata";
-    public string Description => "Update DoesTheDogDie metadata not successfully refreshed in the last seven days, then reconcile rules and user policies.";
+    public string Description => "Check retained metadata weekly, reusing eligible Enhanced data and refreshing only entries due under the shared cache policy.";
     public string Category => "Trigger Guard";
     public Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken) => sync.SyncMetadataAsync(progress, cancellationToken);
     public IEnumerable<TaskTriggerInfo> GetDefaultTriggers() => [new() { Type = TaskTriggerInfoType.WeeklyTrigger, DayOfWeek = DayOfWeek.Sunday, TimeOfDayTicks = TimeSpan.FromHours(3).Ticks }];

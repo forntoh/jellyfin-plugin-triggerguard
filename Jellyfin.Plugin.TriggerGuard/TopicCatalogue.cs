@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Jellyfin.Plugin.TriggerGuard;
 
-public sealed record TopicCatalogueStatus(bool Available, bool IsStale, DateTimeOffset? UpdatedAt, int Count, string? Error, DateTimeOffset? NextRefreshAt = null);
+public sealed record TopicCatalogueStatus(bool Available, bool IsStale, DateTimeOffset? UpdatedAt, int Count, string? Error, DateTimeOffset? NextRefreshAt = null, string Source = "DoesTheDogDie");
 
 public sealed partial class DtddClient
 {
@@ -26,9 +26,13 @@ public sealed partial class DtddClient
     public TopicCatalogueStatus GetTopicCatalogueStatus()
     {
         var entry = Volatile.Read(ref _catalogue);
-        return new(entry is not null, entry is not null && _clock.GetUtcNow() - entry.StoredAt >= Volatile.Read(ref _settings).RefreshInterval,
-            entry?.StoredAt, entry?.Topics.Length ?? 0, Volatile.Read(ref _catalogueError),
-            entry?.StoredAt + Volatile.Read(ref _settings).RefreshInterval);
+        var available = entry is { Topics.Length: > 0 };
+        var stale = entry is not null && (available
+            ? _clock.GetUtcNow() - entry.StoredAt >= Volatile.Read(ref _settings).RefreshInterval
+            : _clock.GetUtcNow() >= CatalogueNextRefresh(entry));
+        return new(available, stale,
+            available ? entry!.StoredAt : null, entry?.Topics.Length ?? 0, Volatile.Read(ref _catalogueError) ?? (entry is not null && !available ? "Topic catalogue lookup is unavailable." : null),
+            entry is null ? null : CatalogueNextRefresh(entry), entry?.Source ?? "DoesTheDogDie");
     }
 
     /// <summary>Atomically replaces the catalogue only after all official hierarchy endpoints validate.</summary>
@@ -37,7 +41,7 @@ public sealed partial class DtddClient
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (!refresh && GetTopicCatalogueStatus() is { Available: true, IsStale: false }) return GetTopicCatalogueStatus();
+            if (!refresh && Volatile.Read(ref _catalogue) is { } cached && _clock.GetUtcNow() < CatalogueNextRefresh(cached)) return GetTopicCatalogueStatus();
             try
             {
                 using var topics = await GetAsync("api/v3/topics", cancellationToken).ConfigureAwait(false);
@@ -54,6 +58,11 @@ public sealed partial class DtddClient
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 Volatile.Write(ref _catalogueError, "Topic catalogue refresh failed; the last complete local catalogue remains available.");
+                var previous = Volatile.Read(ref _catalogue);
+                var retained = previous is null ? new CatalogueEntry(_clock.GetUtcNow(), [], RetryAfter: _clock.GetUtcNow() + JellyfinEnhancedCache.RetryInterval)
+                    : previous with { RetryAfter = _clock.GetUtcNow() + JellyfinEnhancedCache.RetryInterval };
+                Volatile.Write(ref _catalogue, retained);
+                try { SaveCatalogue(retained); } catch (Exception saveError) when (saveError is IOException or UnauthorizedAccessException) { }
             }
             return GetTopicCatalogueStatus();
         }
@@ -122,7 +131,8 @@ public sealed partial class DtddClient
         try
         {
             var entry = JsonSerializer.Deserialize<CatalogueEntry>(File.ReadAllText(path), JsonOptions);
-            if (entry is not null && ValidCatalogue(entry.Topics)) _catalogue = entry;
+            if (entry is not null && (ValidCatalogue(entry.Topics) || entry.Source == JellyfinEnhancedCache.Source && ValidEnhancedCatalogue(entry.Topics)
+                || entry.Topics is { Length: 0 } && entry.RetryAfter is not null)) _catalogue = entry;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
     }
@@ -140,5 +150,16 @@ public sealed partial class DtddClient
         finally { if (File.Exists(temporaryPath)) File.Delete(temporaryPath); }
     }
 
-    public sealed record CatalogueEntry(DateTimeOffset StoredAt, DtddTopic[] Topics);
+    private DateTimeOffset CatalogueNextRefresh(CatalogueEntry entry)
+    {
+        var next = entry.StoredAt + Volatile.Read(ref _settings).RefreshInterval;
+        if (entry.Topics.Length == 0) next = entry.StoredAt + JellyfinEnhancedCache.RetryInterval;
+        return entry.RetryAfter is { } retry && retry > next ? retry : next;
+    }
+
+    private static bool ValidEnhancedCatalogue(DtddTopic[]? topics) => topics is { Length: > 0 }
+        && topics.All(topic => topic is not null && topic.Id > 0 && !string.IsNullOrWhiteSpace(topic.Name) && topic.Keywords is not null)
+        && topics.Select(topic => topic.Id).Distinct().Count() == topics.Length;
+
+    public sealed record CatalogueEntry(DateTimeOffset StoredAt, DtddTopic[] Topics, string Source = "DoesTheDogDie", DateTimeOffset? RetryAfter = null);
 }

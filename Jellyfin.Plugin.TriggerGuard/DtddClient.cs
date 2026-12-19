@@ -14,7 +14,7 @@ public sealed record DtddLookupResult(IReadOnlyList<TopicStat> Topics, bool IsAv
 public sealed partial class DtddClient : IDisposable
 {
     private readonly HttpClient _http;
-    private Settings _settings = new(string.Empty, TimeSpan.FromMinutes(1d / 25), TimeSpan.FromDays(7));
+    private Settings _settings = new(string.Empty, TimeSpan.FromMinutes(1d / 25), TimeSpan.FromDays(30));
     private readonly string? _cachePath;
     private readonly TimeProvider _clock;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -27,7 +27,7 @@ public sealed partial class DtddClient : IDisposable
     {
         _clock = timeProvider ?? TimeProvider.System;
         _http = http ?? throw new ArgumentNullException(nameof(http));
-        Configure(apiKey, requestsPerMinute, cacheTtl ?? TimeSpan.FromDays(7));
+        Configure(apiKey, requestsPerMinute, cacheTtl ?? TimeSpan.FromDays(30));
         _cachePath = cachePath;
         LoadCache();
         LoadCatalogue();
@@ -48,19 +48,30 @@ public sealed partial class DtddClient : IDisposable
         cancellationToken.ThrowIfCancellationRequested();
         // Fresh local reads never wait behind another title's remote refresh.
         if (!refresh && _cache.TryGetValue(imdbId, out var local) &&
-            _clock.GetUtcNow() - local.StoredAt < Volatile.Read(ref _settings).RefreshInterval)
-            return new(local.Topics.ToArray(), true, false, null);
+            !IsDue(local))
+            return Result(local);
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             _cache.TryGetValue(imdbId, out var cached);
-            if (!refresh && cached is not null && _clock.GetUtcNow() - cached.StoredAt < Volatile.Read(ref _settings).RefreshInterval)
-                return new(cached.Topics.ToArray(), true, false, null);
+            if (!refresh && cached is not null && !IsDue(cached))
+                return Result(cached);
             try
             {
                 using var search = await GetAsync("dddsearch?imdb=" + Uri.EscapeDataString(imdbId), cancellationToken).ConfigureAwait(false);
                 var mediaId = FindMediaId(search.RootElement, imdbId);
-                if (mediaId is null) throw new JsonException("No matching media was returned.");
+                if (mediaId is null)
+                {
+                    var root = search.RootElement;
+                    if (root.ValueKind == JsonValueKind.Array || root.ValueKind == JsonValueKind.Object && root.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array)
+                    {
+                        var miss = new CacheEntry(_clock.GetUtcNow(), [], Found: false);
+                        _cache[imdbId] = cached is { Found: true, Confirmed: true } ? cached with { RetryAfter = NextRefresh(miss) } : miss;
+                        SaveCache();
+                        return cached is { Found: true, Confirmed: true } ? Result(_cache[imdbId]) : Result(miss);
+                    }
+                    throw new JsonException("No matching media was returned.");
+                }
                 using var media = await GetAsync("media/" + mediaId.Value, cancellationToken).ConfigureAwait(false);
                 var topics = ParseStats(media.RootElement);
                 _cache[imdbId] = new(_clock.GetUtcNow(), topics);
@@ -71,9 +82,11 @@ public sealed partial class DtddClient : IDisposable
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 // Never expose request URLs, response bodies, or credentials through diagnostics.
-                return cached is null
-                    ? new(Array.Empty<TopicStat>(), false, false, "DTDD lookup is unavailable.")
-                    : new(cached.Topics.ToArray(), true, true, "Using cached DTDD data because refresh failed.");
+                var failure = new CacheEntry(_clock.GetUtcNow(), [], Found: false, Confirmed: false);
+                var retained = cached is { Found: true, Confirmed: true } ? cached with { RetryAfter = NextRefresh(failure) } : failure;
+                _cache[imdbId] = retained;
+                SaveCache();
+                return Result(retained, "Using cached DTDD data because refresh failed.");
             }
         }
         finally { _gate.Release(); }
@@ -84,7 +97,7 @@ public sealed partial class DtddClient : IDisposable
     {
             if (_cache.TryGetValue(imdbId, out var entry))
             {
-                result = new(entry.Topics.ToArray(), true, _clock.GetUtcNow() - entry.StoredAt >= Volatile.Read(ref _settings).RefreshInterval, null);
+                result = Result(entry);
                 return true;
             }
             result = new(Array.Empty<TopicStat>(), false, false, "No cached DTDD data is available.");
@@ -195,5 +208,6 @@ public sealed partial class DtddClient : IDisposable
 
     public void Dispose() => _gate.Dispose();
     private sealed record Settings(string ApiKey, TimeSpan Interval, TimeSpan RefreshInterval);
-    public sealed record CacheEntry(DateTimeOffset StoredAt, TopicStat[] Topics);
+    public sealed record CacheEntry(DateTimeOffset StoredAt, TopicStat[] Topics,
+        string Source = "DoesTheDogDie", bool Found = true, bool Confirmed = true, DateTimeOffset? RetryAfter = null);
 }

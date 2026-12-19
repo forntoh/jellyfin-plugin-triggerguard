@@ -11,6 +11,13 @@ namespace Jellyfin.Plugin.TriggerGuard;
 [Authorize(Policy = Policies.RequiresElevation)]
 public sealed class TriggerGuardController(IUserManager userManager, DtddProvider provider, PolicySyncService sync) : ControllerBase
 {
+    [HttpGet("Enhanced/Status")]
+    public ActionResult<EnhancedIntegrationStatus> EnhancedStatus() => Ok(provider.GetEnhancedStatus());
+
+    [HttpPost("Enhanced/Import")]
+    public async Task<ActionResult<EnhancedImportSummary>> ImportEnhanced(CancellationToken cancellationToken)
+        => Ok(await sync.ImportEnhancedOnlyAsync(cancellationToken).ConfigureAwait(false));
+
     [HttpPost("Apply")]
     public async Task<IActionResult> Apply(CancellationToken cancellationToken)
     {

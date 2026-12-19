@@ -1,28 +1,25 @@
-# Trigger Guard 0.1.4.0
+# Trigger Guard 0.1.5.0
 
-The first public release of Trigger Guard brings rule-based content filtering to Jellyfin 12.x using DoesTheDogDie community reports.
+Reuse local DoesTheDogDie reports from Jellyfin Enhanced before making another API request.
 
-- Build topic rules with AND/OR logic, minimum report counts, and yes-vote percentages.
-- Apply rules to selected users, username patterns, all users, or new users by default.
-- Filter movies, individual episodes, or series using Jellyfin’s native blocked-tag policies.
-- Browse tagged items, ignore individual exceptions, and restore them to rule evaluation.
-- Inspect retained reports and categorized topics offline. Ordinary metadata checks refresh data only after seven days; failures preserve the previous successful data.
-- Use Jellyfin’s native scheduled-task editor to customize the default weekly Sunday 03:00 check.
+- Default-on, read-only reuse of a detected supported Jellyfin Enhanced cache, with a saved opt-out in Settings.
+- Exact movie/series matching by TMDB provider IDs, original cache timestamps, and no whole-series reports substituted for episodes.
+- **Import local cache** imports eligible reports without external requests, applying rules, changing library tags, or writing user policies.
+- Cache inspection shows each entry’s source, stored response, and next-refresh time.
+- Refresh windows now match Enhanced: found titles **30 days**, confirmed misses **14 days**, transient failures **1 hour**, and the topic catalogue **30 days**.
 
-## Install
+This is a one-way file import. It does not install a reverse service, modify Jellyfin Enhanced, write its cache, or read its API key. Fresh local entries take priority; missing or invalid shared data leaves the normal DoesTheDogDie fallback available. Imported entries keep their true upstream age, and failed refreshes preserve previous successful reports.
 
-Add this catalog URL in **Dashboard → Plugins → Repositories**, install **Trigger Guard**, and restart Jellyfin:
+## Install or update
+
+Use Jellyfin’s plugin catalog with this repository URL, install or update **Trigger Guard**, and restart Jellyfin:
 
 ```text
 https://github.com/forntoh/jellyfin-plugin-triggerguard/releases/latest/download/manifest.json
 ```
 
-A DoesTheDogDie API key is required. Obtain it from your [DTDD profile](https://www.doesthedogdie.com/profile), then configure it in the plugin’s Settings. The plugin defaults to 25 requests/minute; Free-tier users should set 10 or fewer. See the [API documentation](https://www.doesthedogdie.com/api/3.0) for current limits.
+Requires Jellyfin 12.x and .NET 10. Normal DoesTheDogDie requests still require your own API key. The plugin defaults to 25 requests/minute; Free-tier users should set 10 or fewer. See the [API documentation](https://www.doesthedogdie.com/api/3.0) for current limits.
 
-Requires Jellyfin 12.x and .NET 10. The plugin hides whole items; it does not skip scenes or alter video. Community reports can be incomplete, so choose the unknown-data policy and confirm visibility with a targeted account.
+The weekly Sunday 03:00 task default, saved custom schedules, rules, targeting, exclusions, cache retention, and unrelated policies remain intact. Applying rules stays offline; a normal metadata synchronization may import shared data, fetch due reports, and then reconcile policies. The import-only button does not apply policies.
 
-## Existing installations
-
-The plugin GUID, configuration filename, rule tags, task keys, and exclusions retain their identity. Cache data is retained indefinitely; the old TTL setting is ignored. Existing saved task schedules remain unchanged. New installations without a saved schedule use the weekly default.
-
-See [README](https://github.com/forntoh/jellyfin-plugin-triggerguard#readme) for setup and [verification](https://github.com/forntoh/jellyfin-plugin-triggerguard/blob/main/VERIFICATION.md) for validation details. The ZIP’s MD5 is provided for Jellyfin catalog compatibility; the published catalog is generated from the actual ZIP.
+See the [README](https://github.com/forntoh/jellyfin-plugin-triggerguard#readme) and [verification record](https://github.com/forntoh/jellyfin-plugin-triggerguard/blob/main/VERIFICATION.md) for details. The release catalog is generated from the actual ZIP checksum and retains the previous public release.

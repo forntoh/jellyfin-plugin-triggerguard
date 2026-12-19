@@ -3,9 +3,9 @@ using MediaBrowser.Controller.Entities.TV;
 
 namespace Jellyfin.Plugin.TriggerGuard;
 
-public sealed record CachedTitleSnapshot(string ImdbId, DateTimeOffset StoredAt, bool IsStale, IReadOnlyList<TopicStat> Topics, DateTimeOffset? NextRefreshAt = null);
+public sealed record CachedTitleSnapshot(string ImdbId, DateTimeOffset StoredAt, bool IsStale, IReadOnlyList<TopicStat> Topics, DateTimeOffset? NextRefreshAt = null, string Source = "DoesTheDogDie", bool Found = true, bool Confirmed = true);
 public record TriggerGuardCachedTitle(string ImdbId, string Name, string Context, Guid? LibraryItemId,
-    string? Type, DateTimeOffset StoredAt, bool IsStale, int TopicCount, DateTimeOffset? NextRefreshAt = null);
+    string? Type, DateTimeOffset StoredAt, bool IsStale, int TopicCount, DateTimeOffset? NextRefreshAt = null, string Source = "DoesTheDogDie", bool Found = true, bool Confirmed = true);
 public sealed record TriggerGuardCachedTitleDetails : TriggerGuardCachedTitle
 {
     public TriggerGuardCachedTitleDetails(TriggerGuardCachedTitle title, IReadOnlyList<TriggerGuardCachedTopic> topics) : base(title)
@@ -22,10 +22,8 @@ public sealed partial class DtddClient
     /// <summary>Returns isolated local snapshots; never acquires the remote request gate or performs HTTP.</summary>
     public IReadOnlyList<CachedTitleSnapshot> GetCachedTitles()
     {
-        var now = _clock.GetUtcNow();
-        var ttl = Volatile.Read(ref _settings).RefreshInterval;
         return _cache.ToArray().Select(entry => new CachedTitleSnapshot(entry.Key, entry.Value.StoredAt,
-            now - entry.Value.StoredAt >= ttl, entry.Value.Topics.ToArray(), entry.Value.StoredAt + ttl)).ToArray();
+            IsDataStale(entry.Value), entry.Value.Topics.ToArray(), NextRefresh(entry.Value), entry.Value.Source, entry.Value.Found, entry.Value.Confirmed)).ToArray();
     }
 
     public IReadOnlyList<DtddTopic> GetCachedTopics() => Volatile.Read(ref _catalogue)?.Topics.ToArray() ?? [];
@@ -65,7 +63,7 @@ public static class CacheInspection
     private static TriggerGuardCachedTitle Summary(CachedTitleSnapshot snapshot, BaseItem? item)
     {
         return new(snapshot.ImdbId, item?.Name ?? snapshot.ImdbId, ItemContext.For(item), item?.Id, item?.GetType().Name,
-            snapshot.StoredAt, snapshot.IsStale, snapshot.Topics.Count, snapshot.NextRefreshAt);
+            snapshot.StoredAt, snapshot.IsStale, snapshot.Topics.Count, snapshot.NextRefreshAt, snapshot.Source, snapshot.Found, snapshot.Confirmed);
     }
 }
 

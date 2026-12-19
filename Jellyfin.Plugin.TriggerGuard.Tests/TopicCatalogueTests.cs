@@ -57,7 +57,10 @@ public sealed class TopicCatalogueTests
             Assert.True(result.Available);
             Assert.True(result.IsStale);
             Assert.NotNull(result.Error);
-            Assert.Equal(disk, await File.ReadAllTextAsync(file + ".catalogue.json"));
+            using var before = JsonDocument.Parse(disk);
+            using var after = JsonDocument.Parse(await File.ReadAllTextAsync(file + ".catalogue.json"));
+            Assert.Equal(before.RootElement.GetProperty("StoredAt").GetString(), after.RootElement.GetProperty("StoredAt").GetString());
+            Assert.True(JsonElement.DeepEquals(before.RootElement.GetProperty("Topics"), after.RootElement.GetProperty("Topics")));
         }
         finally { Clean(file); }
     }

@@ -16,7 +16,7 @@ GUID = "e43cbdbc-a65f-4f34-8898-b7d08ac7ec26"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", required=True, help="Four-part release version, e.g. 0.1.4.0")
+    parser.add_argument("--version", required=True, help="Four-part release version, e.g. 0.1.5.0")
     args = parser.parse_args()
     if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", args.version):
         parser.error("--version must contain four nonnegative integer components")

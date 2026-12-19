@@ -93,8 +93,9 @@
                 <section id="tg-settings" role="tabpanel" aria-labelledby="tg-tab-settings" hidden>
                     <h2 class="sectionTitle">Settings</h2>
                     <div class="inputContainer"><label class="inputLabel" for="tg-api-key">Does the Dog Die API key</label><input is="emby-input" id="tg-api-key" type="password" autocomplete="off"><div class="fieldDescription">Stored in your Jellyfin server configuration.</div></div>
-                    <div class="verticalSection"><h3 class="sectionTitle">Topic catalogue</h3><p id="tg-topic-status" role="status">Checking cached topics…</p><p class="fieldDescription">The catalogue is retained until explicitly cleared. It becomes due for refresh seven days after its last successful fetch. Browsing and searching use only stored data. Force refresh bypasses that age check.</p><button is="emby-button" type="button" class="emby-button raised" id="tg-topics-refresh"><span class="material-icons" aria-hidden="true">refresh</span><span>Force refresh topic catalogue</span></button><button is="emby-button" type="button" class="emby-button raised" id="tg-topics-clear"><span class="material-icons" aria-hidden="true">delete_sweep</span><span>Clear stored topic catalogue</span></button></div>
-                    <div class="tg-panel paperList"><h3 class="sectionTitle">Refresh schedule</h3><p>The metadata sync task checks your library weekly by default. Change its triggers in Jellyfin’s scheduled task editor.</p><p class="fieldDescription">The schedule controls when checks run. Separately, each successful title lookup and topic catalogue fetch must be at least seven days old before an automatic refresh. More frequent checks still skip recent successes. A title without stored reports is fetched on its first check. Stored data is never deleted because of age.</p><a id="tg-edit-schedule" class="emby-button raised" href="#/dashboard/tasks"><span class="material-icons" aria-hidden="true">schedule</span><span>Edit refresh schedule</span></a><p class="fieldDescription">Open “Sync DoesTheDogDie Metadata” and edit its triggers. Existing custom schedules are preserved. Save your changes here before leaving this page.</p></div>
+                    <div class="verticalSection"><h3 class="sectionTitle">Topic catalogue</h3><p id="tg-topic-status" role="status">Checking cached topics…</p><p class="fieldDescription">The catalogue is retained until explicitly cleared. It becomes due for refresh 30 days after its last successful fetch. Browsing and searching use only stored data. Force refresh bypasses that age check.</p><button is="emby-button" type="button" class="emby-button raised" id="tg-topics-refresh"><span class="material-icons" aria-hidden="true">refresh</span><span>Force refresh topic catalogue</span></button><button is="emby-button" type="button" class="emby-button raised" id="tg-topics-clear"><span class="material-icons" aria-hidden="true">delete_sweep</span><span>Clear stored topic catalogue</span></button></div>
+                    <div class="tg-panel paperList"><h3 class="sectionTitle">Integrations</h3><div class="checkboxContainer"><label><input id="tg-use-enhanced" type="checkbox" checked> Reuse Jellyfin Enhanced’s local DTDD cache when detected</label></div><p id="tg-enhanced-status" class="fieldDescription" role="status" aria-live="polite">Checking for a local Enhanced cache…</p><p class="fieldDescription">Enabled by default. Trigger Guard only reads Enhanced’s cache; it never changes Enhanced’s files. Local import does not contact Does the Dog Die or apply rules.</p><button id="tg-enhanced-import" type="button" class="emby-button raised" disabled><span class="material-icons" aria-hidden="true">file_download</span><span>Import local cache</span></button><p class="fieldDescription">Save changes before importing if you have changed this option.</p></div>
+                    <div class="tg-panel paperList"><h3 class="sectionTitle">Refresh schedule</h3><p>The metadata sync task checks your library weekly by default. Change its triggers in Jellyfin’s scheduled task editor.</p><p class="fieldDescription">The schedule controls when checks run. Refresh eligibility is separate from the schedule: successful title reports and the topic catalogue are checked again after 30 days, confirmed misses after 14 days, and failed requests after one hour. These intervals match Jellyfin Enhanced. More frequent checks skip entries that are not due. Stored data is never deleted because of age.</p><a id="tg-edit-schedule" class="emby-button raised" href="#/dashboard/tasks"><span class="material-icons" aria-hidden="true">schedule</span><span>Edit refresh schedule</span></a><p class="fieldDescription">Open “Sync DoesTheDogDie Metadata” and edit its triggers. Existing custom schedules are preserved. Save your changes here before leaving this page.</p></div>
                     <details><summary>Advanced connection settings</summary>
                         <div class="inputContainer"><label class="inputLabel" for="tg-rate">Requests per minute</label><input is="emby-input" id="tg-rate" type="number" min="1" max="600" required></div>
                         
@@ -111,7 +112,7 @@
                 </section>
                 <section id="tg-items" role="tabpanel" aria-labelledby="tg-tab-items" hidden><h2 class="sectionTitle">Applied items</h2><p>Review content hidden by your saved rules. Ignore an item to keep it available to users.</p><button is="emby-button" type="button" id="tg-load-items" class="emby-button raised"><span class="material-icons" aria-hidden="true">refresh</span><span>Refresh items</span></button><div class="inputContainer"><label class="inputLabel" for="tg-item-search">Search titles</label><input is="emby-input" id="tg-item-search" type="search"></div><div class="selectContainer"><label class="selectLabel" for="tg-item-status">Show</label><select is="emby-select" id="tg-item-status"><option value="all">Applied and ignored items</option><option value="tagged">Applied items</option><option value="ignored">Ignored items</option></select></div><p class="fieldDescription">Ignore affects this item for every rule and user. Ignored episodes do not cause a series to be hidden. Ignoring a series does not ignore its individual episodes.</p><div id="tg-item-list" class="tg-panel paperList" aria-live="polite"></div><button is="emby-button" type="button" class="emby-button raised" id="tg-items-prev" disabled>Previous</button><button is="emby-button" type="button" class="emby-button raised" id="tg-items-next" disabled>Next</button></section>
                 <section id="tg-cache" role="tabpanel" aria-labelledby="tg-tab-cache" hidden>
-                    <h2 class="sectionTitle">Cache</h2><p>Reports are retained until explicitly cleared, including reports due for refresh. Each title becomes due seven days after its last successful fetch. Opening and searching this view never contacts Does the Dog Die.</p>
+                    <h2 class="sectionTitle">Cache</h2><p>Reports are retained until explicitly cleared, including reports due for refresh. Successful reports are due again after 30 days, confirmed misses after 14 days, and failed requests after one hour, matching Jellyfin Enhanced. Opening and searching this view never contacts Does the Dog Die.</p>
                     <div class="tg-panel paperList"><div class="tg-pair"><div class="inputContainer"><label class="inputLabel" for="tg-cache-search">Search cached titles or IMDb IDs</label><input is="emby-input" id="tg-cache-search" type="search"></div><div class="selectContainer"><label class="selectLabel" for="tg-cache-status">Refresh status</label><select is="emby-select" id="tg-cache-status"><option value="all">All cached titles</option><option value="fresh">Not due yet</option><option value="stale">Due for refresh</option></select></div></div><button is="emby-button" type="button" id="tg-load-cache" class="emby-button raised"><span class="material-icons" aria-hidden="true">refresh</span><span>Reload stored cache</span></button></div>
                     <div id="tg-cache-list" class="tg-panel paperList" aria-live="polite"></div><div class="tg-actions"><button is="emby-button" type="button" id="tg-cache-prev" class="emby-button raised" disabled>Previous</button><button is="emby-button" type="button" id="tg-cache-next" class="emby-button raised" disabled>Next</button></div>
                     <div id="tg-cache-maintenance"></div>
@@ -129,7 +130,7 @@ var page = document.getElementById('TriggerGuardPage');
 var pluginId = 'e43cbdbc-a65f-4f34-8898-b7d08ac7ec26';
 var configuration, users = [], loaded = false, generation = 0, fieldId = 0, editorIndex = -1, timers = [],
                    itemStart = 0, itemSearchTimer, itemRevision = 0, topics = [], expandedRules = new Set(),
-                   cacheStart = 0, cacheRevision = 0, cacheSearchTimer;
+                   cacheStart = 0, cacheRevision = 0, cacheSearchTimer, enhancedStatus = null;
 function el(tag, text, cls)
 {
     var n = document.createElement(tag);
@@ -286,7 +287,8 @@ function operator(v) { return v === 1 || v === 'Or' ? 'Or' : 'And'; }
 function request(path, method, data)
 {
     var options = { type : method || 'GET', url : ApiClient.getUrl('TriggerGuard/' + path, data) };
-    if (!method || method === 'GET' || path === 'Cache/Refresh' || path === 'Topics/Refresh')
+    if (!method || method === 'GET' || path === 'Cache/Refresh' || path === 'Topics/Refresh'
+        || path === 'Enhanced/Import')
         options.dataType = 'json';
     return ApiClient.ajax(options);
 }
@@ -1005,6 +1007,7 @@ async function save(apply)
     if (!loaded || !validate())
         return;
     configuration.ApiKey = id('tg-api-key').value.trim();
+    configuration.UseEnhancedCache = id('tg-use-enhanced').checked;
     configuration.RequestsPerMinute = Number(id('tg-rate').value);
     id('tg-save').disabled = true;
     id('tg-apply').disabled = true;
@@ -1013,6 +1016,7 @@ async function save(apply)
     try {
         await ApiClient.updatePluginConfiguration(pluginId, configuration);
         saved = true;
+        await loadEnhancedStatus();
         id('tg-dirty').textContent = 'All changes saved';
         if (apply) {
             status('Applying rules to your library. This may take a while…');
@@ -1200,7 +1204,8 @@ id('tg-add-rule').onclick = function() {
     dirty();
     openEditor(configuration.Rules.length - 1);
 };
-['tg-api-key', 'tg-rate'].forEach(function(key) { id(key).addEventListener('input', dirty); });
+['tg-api-key', 'tg-rate', 'tg-use-enhanced'].forEach(function(
+    key) { id(key).addEventListener('input', dirty); });
 id('tg-form').onsubmit = function(e) {
     e.preventDefault();
     save(false);
@@ -1256,7 +1261,8 @@ async function topicStatus()
     try {
         var info = await request('Topics/Status');
         id('tg-topic-status').textContent = info.Available
-            ? info.Count + ' topics cached' + (info.IsStale ? ' · Due for refresh.' : ' · Not due yet.')
+            ? info.Count + ' topics cached' + (info.Source ? ' · Source: ' + cacheSource(info) : '')
+                + (info.IsStale ? ' · Due for refresh.' : ' · Not due yet.')
                 + (info.UpdatedAt ? ' Last successful fetch: ' + dateText(info.UpdatedAt) + '.' : '')
                 + (info.NextRefreshAt ? ' Refresh eligible after: ' + dateText(info.NextRefreshAt) + '.' : '')
             : 'No cached topics. Save your API key and refresh the catalogue.';
@@ -1303,6 +1309,80 @@ id('tg-topics-clear').onclick = async function() {
         status('Could not clear the topic catalogue. Try again.');
     } finally {
         this.disabled = false;
+    }
+};
+function cacheSource(item)
+{
+    return item.Source === 'DoesTheDogDie'   ? 'Does the Dog Die'
+        : item.Source === 'JellyfinEnhanced' ? 'Jellyfin Enhanced'
+                                             : item.Source || 'Source unavailable';
+}
+function cacheKind(item)
+{
+    return item.Confirmed === false                       ? 'Failed request'
+        : item.Confirmed === true && item.Found === false ? 'Confirmed miss'
+        : item.Found === true                             ? 'Reports found'
+                                                          : 'Result type unavailable';
+}
+function updateEnhancedImportButton()
+{
+    id('tg-enhanced-import').disabled = !loaded || !id('tg-use-enhanced').checked || !enhancedStatus
+        || !enhancedStatus.Enabled || !enhancedStatus.Available;
+}
+async function loadEnhancedStatus()
+{
+    try {
+        var info = await request('Enhanced/Status');
+        enhancedStatus = info;
+        var parts = [];
+        if (!info.Detected)
+            parts.push('No Jellyfin Enhanced DTDD cache detected.');
+        else if (!info.Available)
+            parts.push('A Jellyfin Enhanced cache was detected but could not be read.');
+        else
+            parts.push('Jellyfin Enhanced DTDD cache detected and available.');
+        parts.push(
+            info.Enabled ? 'Read-only reuse is enabled.' : 'Read-only reuse is disabled in saved settings.');
+        if (info.Error)
+            parts.push('The local cache could not be read; check server logs for details.');
+        if (info.LastImportAt)
+            parts.push('Last import: ' + dateText(info.LastImportAt) + '.');
+        if (info.LastImport)
+            parts.push('Imported ' + (info.LastImport.Imported || 0) + '; skipped '
+                + (info.LastImport.Skipped || 0) + '.');
+        id('tg-enhanced-status').textContent = parts.join(' ');
+    } catch (e) {
+        enhancedStatus = null;
+        id('tg-enhanced-status').textContent
+            = 'Could not check the local Enhanced cache. Try reopening Settings.';
+    }
+    updateEnhancedImportButton();
+}
+id('tg-use-enhanced').addEventListener('change', updateEnhancedImportButton);
+id('tg-enhanced-import').onclick = async function() {
+    if (!loaded)
+        return;
+    if (configuration.UseEnhancedCache === false || !id('tg-use-enhanced').checked) {
+        status('Save your integration preference before importing.');
+        return;
+    }
+    this.disabled = true;
+    status('Importing from the local Enhanced cache…');
+    try {
+        var result = await request('Enhanced/Import', 'POST');
+        status(result && result.Unavailable
+                ? 'Local import could not read an available Enhanced cache. No reports were fetched and no rules were applied.'
+                : result
+                ? 'Local import complete: ' + result.Imported + ' imported, ' + (result.Skipped || 0)
+                    + ' skipped. No reports were fetched and no rules were applied.'
+                : 'Local import did not return a result. Reload the integration status and try again.');
+        await loadEnhancedStatus();
+        if (id('tg-tab-cache').getAttribute('aria-selected') === 'true')
+            loadCache();
+    } catch (e) {
+        status('Local import failed. No reports were fetched and no rules were applied.');
+    } finally {
+        updateEnhancedImportButton();
     }
 };
 function dateText(value)
@@ -1380,8 +1460,10 @@ function renderCache(result)
         row.appendChild(toggle);
         var meta = el('div', undefined, 'fieldDescription tg-meta');
         meta.appendChild(el('span', item.IsStale ? 'Due for refresh' : 'Not due yet'));
+        meta.appendChild(el('span', cacheSource(item)));
+        meta.appendChild(el('span', cacheKind(item)));
         meta.appendChild(el('span', item.TopicCount + ' topics'));
-        meta.appendChild(el('span', 'Fetched ' + dateText(item.StoredAt)));
+        meta.appendChild(el('span', 'Stored ' + dateText(item.StoredAt)));
         row.appendChild(meta);
         entry.appendChild(row);
         entry.appendChild(details);
@@ -1396,12 +1478,14 @@ function renderCacheDetail(parent, item)
     if (item.Context)
         property(props, 'Context', item.Context);
     property(props, 'IMDb ID', item.ImdbId);
-    property(props, 'Last successful fetch', dateText(item.StoredAt));
+    property(props, 'Source', cacheSource(item));
+    property(props, 'Stored result', cacheKind(item));
+    property(props, 'Response stored', dateText(item.StoredAt));
     if (item.NextRefreshAt)
         property(props, 'Refresh eligible after', dateText(item.NextRefreshAt));
     property(props, 'Refresh status',
-        item.IsStale ? 'Due for refresh — stored reports remain available'
-                     : 'Not due yet — stored reports retained');
+        item.IsStale ? 'Due for refresh — stored response retained'
+                     : 'Not due yet — stored response retained');
     if (item.Type)
         property(props, 'Content type', item.Type);
     parent.appendChild(props);
@@ -1464,6 +1548,7 @@ id('tg-cache-search').oninput = function() {
 page.addEventListener('pageshow', async function() {
     var current = ++generation;
     loaded = false;
+    id('tg-enhanced-import').disabled = true;
     id('tg-save').disabled = true;
     id('tg-apply').disabled = true;
     status('Loading configuration…');
@@ -1491,6 +1576,7 @@ page.addEventListener('pageshow', async function() {
             });
         });
         id('tg-api-key').value = configuration.ApiKey || '';
+        id('tg-use-enhanced').checked = configuration.UseEnhancedCache !== false;
         id('tg-rate').value = configuration.RequestsPerMinute;
         closeEditor();
         loaded = true;
@@ -1499,6 +1585,7 @@ page.addEventListener('pageshow', async function() {
         id('tg-dirty').textContent = 'Save changes, then apply them to your library.';
         status('Ready.');
         topicStatus();
+        loadEnhancedStatus();
         ApiClient
             .ajax({ type : 'GET', url : ApiClient.getUrl('TriggerGuard/Branding/Logo'), dataType : 'text' })
             .then(function(svg) {
@@ -1519,7 +1606,7 @@ maintenance.appendChild(catalogue);
 var cacheControls = el('div', undefined, 'paperList tg-panel');
 cacheControls.appendChild(el('h3', 'Report cache maintenance', 'sectionTitle'));
 cacheControls.appendChild(el('p',
-    'Force refresh contacts Does the Dog Die and bypasses the seven-day age check. Clear removes stored reports; it does not refresh them. Save connection changes first.',
+    'Force refresh contacts Does the Dog Die and bypasses the refresh-age check. Clear removes stored reports; it does not refresh them. Save connection changes first.',
     'fieldDescription'));
 cacheControls.appendChild(id('tg-clear-cache'));
 cacheControls.appendChild(id('tg-imdb').closest('.inputContainer'));

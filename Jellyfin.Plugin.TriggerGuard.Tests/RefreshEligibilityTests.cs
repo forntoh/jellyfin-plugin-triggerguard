@@ -7,7 +7,7 @@ namespace Jellyfin.Plugin.TriggerGuard.Tests;
 public sealed class RefreshEligibilityTests
 {
     [Fact]
-    public async Task TitlesSkipYoungerThanSevenDaysAndRefreshAtExactBoundary()
+    public async Task TitlesSkipYoungerThanThirtyDaysAndRefreshAtExactBoundary()
     {
         var clock = new ManualClock();
         var calls = 0;
@@ -15,11 +15,11 @@ public sealed class RefreshEligibilityTests
         using var client = Client(http, clock);
         await client.LookupAsync("tt1");
         var storedAt = Assert.Single(client.GetCachedTitles()).StoredAt;
-        clock.Now += TimeSpan.FromDays(7) - TimeSpan.FromTicks(1);
+        clock.Now += TimeSpan.FromDays(30) - TimeSpan.FromTicks(1);
         await client.LookupAsync("tt1");
         Assert.Equal(2, calls);
         Assert.False(Assert.Single(client.GetCachedTitles()).IsStale);
-        Assert.Equal(storedAt + TimeSpan.FromDays(7), Assert.Single(client.GetCachedTitles()).NextRefreshAt);
+        Assert.Equal(storedAt + TimeSpan.FromDays(30), Assert.Single(client.GetCachedTitles()).NextRefreshAt);
         clock.Now += TimeSpan.FromTicks(1);
         Assert.True(Assert.Single(client.GetCachedTitles()).IsStale);
         await client.LookupAsync("tt1");
@@ -32,15 +32,15 @@ public sealed class RefreshEligibilityTests
     }
 
     [Fact]
-    public async Task CatalogueSkipsYoungerThanSevenDaysAndRefreshesAtExactBoundary()
+    public async Task CatalogueSkipsYoungerThanThirtyDaysAndRefreshesAtExactBoundary()
     {
         var clock = new ManualClock();
         var calls = 0;
         using var http = Http(request => { calls++; return Response(request); });
         using var client = Client(http, clock);
         await client.RefreshTopicsAsync();
-        Assert.Equal(clock.Now + TimeSpan.FromDays(7), client.GetTopicCatalogueStatus().NextRefreshAt);
-        clock.Now += TimeSpan.FromDays(7) - TimeSpan.FromTicks(1);
+        Assert.Equal(clock.Now + TimeSpan.FromDays(30), client.GetTopicCatalogueStatus().NextRefreshAt);
+        clock.Now += TimeSpan.FromDays(30) - TimeSpan.FromTicks(1);
         await client.RefreshTopicsAsync();
         Assert.Equal(3, calls);
         clock.Now += TimeSpan.FromTicks(1);
@@ -80,8 +80,14 @@ public sealed class RefreshEligibilityTests
                 Assert.True(catalogue.Available);
                 Assert.True(catalogue.IsStale);
                 Assert.Equal(clock.Now - TimeSpan.FromDays(3650), catalogue.UpdatedAt);
-                Assert.Equal(titleDisk, await File.ReadAllTextAsync(path));
-                Assert.Equal(catalogueDisk, await File.ReadAllTextAsync(path + ".catalogue.json"));
+                using var originalTitles = System.Text.Json.JsonDocument.Parse(titleDisk);
+                using var retainedTitles = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(path));
+                Assert.Equal(originalTitles.RootElement.GetProperty("tt1").GetProperty("StoredAt").GetString(), retainedTitles.RootElement.GetProperty("tt1").GetProperty("StoredAt").GetString());
+                Assert.True(System.Text.Json.JsonElement.DeepEquals(originalTitles.RootElement.GetProperty("tt1").GetProperty("Topics"), retainedTitles.RootElement.GetProperty("tt1").GetProperty("Topics")));
+                using var originalCatalogue = System.Text.Json.JsonDocument.Parse(catalogueDisk);
+                using var retainedCatalogue = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(path + ".catalogue.json"));
+                Assert.Equal(originalCatalogue.RootElement.GetProperty("StoredAt").GetString(), retainedCatalogue.RootElement.GetProperty("StoredAt").GetString());
+                Assert.True(System.Text.Json.JsonElement.DeepEquals(originalCatalogue.RootElement.GetProperty("Topics"), retainedCatalogue.RootElement.GetProperty("Topics")));
                 Assert.Equal(2, restored.GetCachedTitles().Count);
                 await restored.ClearCacheEntryAsync("tt1");
                 Assert.False(restored.TryGetCached("tt1", out _));

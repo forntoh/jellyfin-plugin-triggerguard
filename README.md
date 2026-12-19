@@ -8,7 +8,7 @@
 
 Trigger Guard turns community content reports into Jellyfin visibility rules for selected users, including the Jellyfin accounts behind Bonfire profiles. Choose topics, require enough reports to trust a result, and decide what percentage of “yes” votes should hide an item.
 
-**Jellyfin 12.x · .NET 10 · Version 0.1.4.0**
+**Jellyfin 12.x · .NET 10 · Version 0.1.5.0**
 
 [Download the latest release](https://github.com/forntoh/jellyfin-plugin-triggerguard/releases/latest) or add the catalog below to install and receive updates through Jellyfin.
 
@@ -49,9 +49,13 @@ Your API key is sent to DTDD in the `X-API-KEY` header and stored in Jellyfin’
 
 The complete topic catalogue is stored locally with DTDD’s categories. Browsing and searching it, inspecting cached reports, and applying rules do not make DTDD requests. A failed or cancelled catalogue update preserves the last complete snapshot. Clearing title reports preserves the separate topic catalogue.
 
-Cached reports and topics are retained indefinitely. Ordinary synchronization refreshes each title or catalogue only when at least seven days have passed since its last successful update. Failed refreshes preserve the data and timestamp. Explicit force refresh bypasses that age check; manual clear is a separate action. “Due for refresh” means eligible for an update, not expired. Applying policies continues using retained data.
+Cached reports and topics are retained indefinitely. Freshness follows Jellyfin Enhanced: found titles 30 days, confirmed misses 14 days, transient failures 1 hour, and the catalogue 30 days. Ordinary scheduled runs, manually started tasks, and newly added media reuse entries within those windows. Failures never erase previously successful data. Imported entries keep their original upstream timestamp. Explicit targeted force refresh bypasses age checks; manual clear is separate. Applying policies remains offline.
 
-**Sync DoesTheDogDie Metadata** defaults to **weekly, Sunday at 03:00 in the server’s local time**. Use Jellyfin’s scheduled-task editor to customize it. Running the task more often does not shorten the seven-day eligibility threshold. Existing saved schedules survive upgrades; the legacy TTL setting is ignored. Rules, user targeting, item exclusions, and unrelated tags remain intact.
+**Reuse Jellyfin Enhanced’s local DTDD cache when detected** is enabled by default; disable the saved setting to opt out. The integration reads schema-version-checked snapshots from `<Jellyfin plugins directory>/configurations/Jellyfin.Plugin.JellyfinEnhanced/ddd-cache.json` and never modifies that file or reads Enhanced’s API key. This is a one-way file import: it installs no reverse service and requires no changes to Jellyfin Enhanced. Movies match only `movie-<TMDB ID>` and series only `tv-<TMDB ID>`, using library provider IDs and retaining IMDb identity in Trigger Guard. Whole-series data is never substituted for episode statistics. Fresh local entries are checked first; shared data is read once per batch. Missing, unsupported, or invalid shared data leaves the normal DTDD fallback available. A stale shared result retains its true age.
+
+Use **Import local cache** in Settings for a safe integration check: it imports eligible shared snapshots without external requests, applying rules, changing library tags, or writing user policies. Inspect **Cache** afterward for **Source**, stored response, and next-refresh fields. Import respects the saved opt-out. Normal synchronization imports shared data before considering a remote lookup and then reconciles policies.
+
+**Sync DoesTheDogDie Metadata** defaults to **weekly, Sunday at 03:00 in the server’s local time**. Use Jellyfin’s scheduled-task editor to customize it. Running the task more often does not bypass freshness windows. Existing saved schedules survive upgrades; the legacy TTL setting is ignored. Rules, user targeting, item exclusions, and unrelated tags remain intact.
 
 ![Trigger Guard settings on an isolated Jellyfin test server](assets/settings.png)
 
@@ -71,10 +75,10 @@ Install the .NET 10 SDK and Python 3, then run:
 
 ```sh
 dotnet test TriggerGuard.slnx --configuration Release
-python3 scripts/package.py --version 0.1.4.0
+python3 scripts/package.py --version 0.1.5.0
 ```
 
-The script publishes the plugin, creates `dist/triggerguard_0.1.4.0.zip`, computes its `.md5` sidecar, and writes a Jellyfin catalog to `dist/manifest.json` using that exact ZIP's checksum. The ZIP includes the plugin, its thumbnail, and license notices. Jellyfin assemblies remain supplied by the server. Release CI uses the same script. MD5 is provided for Jellyfin catalog compatibility.
+The script publishes the plugin, creates `dist/triggerguard_0.1.5.0.zip`, computes its `.md5` sidecar, and writes a Jellyfin catalog to `dist/manifest.json` using that exact ZIP's checksum. The ZIP includes the plugin, its thumbnail, and license notices. Jellyfin assemblies remain supplied by the server. Release CI uses the same script. MD5 is provided for Jellyfin catalog compatibility.
 
 ## Removing rules or uninstalling
 
