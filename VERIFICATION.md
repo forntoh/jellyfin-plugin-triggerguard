@@ -30,6 +30,14 @@ Published CI archive SHA-256: `24d1dddf1f853226136f7fabc438c66670772eb723e523632
 
 ![Historical 0.1.4.0 catalog installation on an isolated Jellyfin server](assets/public-install.png)
 
-### 0.1.5.0 release candidate
+### 0.1.5.0 public installation and upgrade
 
-The Release suite passes 86 tests. Isolated Enhanced cache import/browser checks and the source/artwork/license/checksum/privacy package review passed. The generated catalog preserves the published 0.1.4.0 record. Anonymous installation and thumbnail verification for the published 0.1.5.0 catalog will be recorded after publication.
+The Release suite passes 86 tests. Isolated Enhanced cache import/browser checks and source/artwork/license/checksum/privacy package review passed. The anonymous latest catalog preserves both 0.1.4.0 and 0.1.5.0.
+
+A clean Jellyfin 12.4 instance installed 0.1.5.0 through the public native repository API, restarted Active/Healthy, and served the native thumbnail byte-for-byte identical to the published artwork. The installed card rendered correctly; Enhanced reuse was enabled by default with an absent local Enhanced cache handled safely.
+
+A separate clean instance installed the public 0.1.4.0 package. Jellyfin's native updater then downloaded 0.1.5.0 from the public catalog. After restart, 0.1.5.0 was Active/Healthy, the old XML remained byte-for-byte identical, a synthetic existing setting and custom Tuesday 04:00 trigger were retained, and Enhanced reuse defaulted on without a configuration rewrite.
+
+Published CI ZIP SHA-256: `29c9845136416df7af8332f45e149bde3fd168d72767e56ab624027a9cbf3470`. MD5 matched the published catalog: `0a3e6ad0bffb5bd18676730be9e053cf`.
+
+![Public 0.1.5.0 catalog installation on an isolated server](assets/public-install-015.png)
