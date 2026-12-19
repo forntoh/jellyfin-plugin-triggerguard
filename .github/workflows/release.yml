@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Test catalog release notes
+        run: python3 -m unittest discover -s scripts/tests -v
       - name: Test
         run: dotnet test TriggerGuard.slnx --configuration Release
       - name: Package tagged version

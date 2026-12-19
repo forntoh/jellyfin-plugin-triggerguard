@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Test catalog release notes
+        run: python3 -m unittest discover -s scripts/tests -v
       - run: dotnet test TriggerGuard.slnx --configuration Release
       - run: python3 scripts/package.py --version 0.1.5.0
       - uses: actions/upload-artifact@v4

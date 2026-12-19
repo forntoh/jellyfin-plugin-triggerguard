@@ -14,6 +14,39 @@ ROOT = Path(__file__).resolve().parents[1]
 GUID = "e43cbdbc-a65f-4f34-8898-b7d08ac7ec26"
 
 
+def release_notes(version, changelog):
+    """Extract one version's actual notes as plain text for Jellyfin's catalog."""
+    headings = list(re.finditer(r"^##\s+(.+)$", changelog, re.MULTILINE))
+    matches = [index for index, heading in enumerate(headings)
+               if heading.group(1).split()[0] == version]
+    if len(matches) != 1:
+        raise ValueError(f"Expected exactly one CHANGELOG.md section for {version}")
+    index = matches[0]
+    end = headings[index + 1].start() if index + 1 < len(headings) else len(changelog)
+    notes = changelog[headings[index].end():end].strip()
+    notes = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", notes)
+    notes = re.sub(r"(?m)^#{1,6}\s+", "", notes)
+    notes = re.sub(r"(?m)^\s*[*+]\s+", "- ", notes)
+    notes = notes.replace("**", "").replace("__", "").replace("`", "")
+    if re.search(r"<[^>]+>", notes):
+        raise ValueError(f"Release notes for {version} must not contain HTML")
+    notes = notes.strip()
+    if not notes or re.search(
+        r"(?im)^\s*(?:[-*]\s*)?(?:see\s+(?:changelog\.md|(?:the\s+)?release notes)|tbd\b|todo\b|coming soon\b)", notes
+    ):
+        raise ValueError(f"Missing actual release notes for {version}")
+    return notes
+
+
+def update_catalog_notes(catalog, changelog):
+    """Update only changelog fields; retain historical package identities and hashes."""
+    for plugin in catalog:
+        if plugin["guid"] == GUID:
+            for version in plugin["versions"]:
+                version["changelog"] = release_notes(version["version"], changelog)
+    return catalog
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True, help="Four-part release version, e.g. 0.1.5.0")
@@ -23,7 +56,12 @@ def main():
     if any(int(component) > 65534 for component in args.version.split(".")):
         parser.error("version components must be at most 65534")
 
-    catalog = json.loads((ROOT / "manifest.json").read_text())
+    changelog = (ROOT / "CHANGELOG.md").read_text()
+    try:
+        notes = release_notes(args.version, changelog)
+        catalog = update_catalog_notes(json.loads((ROOT / "manifest.json").read_text()), changelog)
+    except ValueError as error:
+        parser.error(str(error))
     plugin = next(entry for entry in catalog if entry["guid"] == GUID)
     out = ROOT / "dist"
     out.mkdir(exist_ok=True)
@@ -66,7 +104,7 @@ def main():
     archive.with_suffix(".md5").write_text(checksum + "\n")
     entry = {
         "version": args.version,
-        "changelog": "See CHANGELOG.md and the release notes.",
+        "changelog": notes,
         "targetAbi": "12.0.0.0",
         "sourceUrl": f"https://github.com/forntoh/jellyfin-plugin-triggerguard/releases/download/v{args.version}/{archive.name}",
         "checksum": checksum,

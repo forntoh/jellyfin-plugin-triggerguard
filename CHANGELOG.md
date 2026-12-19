@@ -2,21 +2,23 @@
 
 ## 0.1.5.0 — 2026-12-19
 
-- Optional default-on read-only reuse of a detected Jellyfin Enhanced DTDD cache with a saved opt-out.
-- Exact movie/series TMDB matching, original timestamps, and no whole-series data for episodes.
-- Administrator import-only action performs no external requests or library/user policy writes.
-- Per-title source display and shared freshness: found 30 days, confirmed misses 14 days, transient failures 1 hour, catalogue 30 days.
-- Preserve weekly scheduled checks, saved custom schedules, successful retained data, and explicit force refresh.
+Trigger Guard now reuses Jellyfin Enhanced’s local DTDD cache when detected. You can turn this off in Settings.
+
+- Movies and series match by TMDB ID. Imported reports keep their original timestamps. Series reports are never used as episode reports.
+- Use Import local cache to copy reports without contacting DTDD or applying rules. It does not change library tags or user policies. Trigger Guard only reads Enhanced’s cache and never changes Enhanced’s files or reads its API key.
+- Cache details show where reports came from and when they can be refreshed.
+- Found titles can refresh after 30 days. Confirmed misses can refresh after 14 days. Failed requests can retry after one hour. The topic catalogue can refresh after 30 days.
+- Weekly checks and saved schedules stay in place. Failed refreshes keep earlier successful reports. Force refresh remains available.
 
 ## 0.1.4.0 — 2026-12-18
 
-First public release. Earlier entries record development milestones.
+First public release. Build content rules from DoesTheDogDie votes and choose which Jellyfin users they protect.
 
-- Retain cached metadata indefinitely; age only determines refresh eligibility and never removes data.
-- Skip ordinary title and catalogue refreshes until seven days after the last successful update, across scheduled runs, manual task runs, and added-item synchronization.
-- Default metadata task to a native weekly Sunday 03:00 trigger; preserve existing saved Jellyfin schedules and allow editing through scheduled tasks.
-- Ignore legacy 24-hour TTL configuration during migration; keep explicit targeted force refresh and clear actions available.
-- Show next refresh eligibility alongside cached timestamps.
+- Keep cached reports until you choose to clear them. Older reports remain available when a refresh fails.
+- Check titles and the topic catalogue for updates after seven days. Scheduled checks, manually started tasks and newly added media use the same seven-day limit.
+- Check metadata weekly on Sunday at 03:00 in the server’s local time. Change the schedule in Jellyfin’s task editor. Existing saved schedules stay unchanged.
+- Ignore the old 24-hour expiry setting. Force refresh and manual clear remain available.
+- Show when each cached entry was saved and when it can next be refreshed.
 
 ## 0.1.3.0 — Previous source
 

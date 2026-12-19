@@ -8,8 +8,16 @@
     "category": "General",
     "versions": [
       {
+        "version": "0.1.5.0",
+        "changelog": "Trigger Guard now reuses Jellyfin Enhanced\u2019s local DTDD cache when detected. You can turn this off in Settings.\n\n- Movies and series match by TMDB ID. Imported reports keep their original timestamps. Series reports are never used as episode reports.\n- Use Import local cache to copy reports without contacting DTDD or applying rules. It does not change library tags or user policies. Trigger Guard only reads Enhanced\u2019s cache and never changes Enhanced\u2019s files or reads its API key.\n- Cache details show where reports came from and when they can be refreshed.\n- Found titles can refresh after 30 days. Confirmed misses can refresh after 14 days. Failed requests can retry after one hour. The topic catalogue can refresh after 30 days.\n- Weekly checks and saved schedules stay in place. Failed refreshes keep earlier successful reports. Force refresh remains available.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/forntoh/jellyfin-plugin-triggerguard/releases/download/v0.1.5.0/triggerguard_0.1.5.0.zip",
+        "checksum": "0a3e6ad0bffb5bd18676730be9e053cf",
+        "timestamp": "2026-12-19T10:12:06Z"
+      },
+      {
         "version": "0.1.4.0",
-        "changelog": "See CHANGELOG.md and the release notes.",
+        "changelog": "First public release. Build content rules from DoesTheDogDie votes and choose which Jellyfin users they protect.\n\n- Keep cached reports until you choose to clear them. Older reports remain available when a refresh fails.\n- Check titles and the topic catalogue for updates after seven days. Scheduled checks, manually started tasks and newly added media use the same seven-day limit.\n- Check metadata weekly on Sunday at 03:00 in the server\u2019s local time. Change the schedule in Jellyfin\u2019s task editor. Existing saved schedules stay unchanged.\n- Ignore the old 24-hour expiry setting. Force refresh and manual clear remain available.\n- Show when each cached entry was saved and when it can next be refreshed.",
         "targetAbi": "12.0.0.0",
         "sourceUrl": "https://github.com/forntoh/jellyfin-plugin-triggerguard/releases/download/v0.1.4.0/triggerguard_0.1.4.0.zip",
         "checksum": "83a64e6f8e8448d2f2e1cbb3f0c23e83",
